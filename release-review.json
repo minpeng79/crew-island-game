@@ -1,10 +1,11 @@
 {
-  "date": "2026-11-26",
-  "change": "Rework Skeld Electrical, Polus outdoor and specimen routes, Fungle terrain and trails, and MIRA and Airship corridor details. Resolve colloquial Korean room names and kill testimony disambiguation.",
-  "sha256": "f2db6b8d91a647733acf6ec8dd4d01fa94c7454cd15423619e63900fb7983960",
+  "date": "2026-11-29",
+  "change": "Expand Skeld Electrical from 36 to 61 floor tiles, route the west seismic repair in Polus, add a walkway at the Fungle tide-pool task, and make bots distinguish observed room transitions from direct kill testimony.",
+  "sha256": "1b10451a86629b1c41b599cc946a28882c5ee77f941c2d3d8c529ee9d5d88ab1",
   "validation": [
-    "Verified five maps with actual bot movement to task and vent targets, crowded spawns, and open/closed Electrical door routing",
-    "Verified shorthand, typo, passive death, negative and question variants through host guest-chat ingress",
-    "Passed native Canvas whole-module rounds on each map and 12,000 dialogue classification cases"
+    "Checked 20 spawns and movement paths to tasks, vents and system panels across five maps",
+    "Verified the Electrical door and bank block the intended route and sightline",
+    "Verified real report ingress and guest-chat testimony, conflicting bot ballots and teammate pressure",
+    "Passed dialogue classification, bot cooperation and whole-module Canvas runtime checks"
   ]
 }

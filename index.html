@@ -532,7 +532,7 @@ const SKELD_ROOMS={
   N:{name:'항해실',poly:[[55,13],[59,13],[62,16],[62,20],[59,23],[55,23],[54,22],[54,14]],color:'#819caa',floor:'tile',label:[58,22]},
   A:{name:'관리실',poly:[[35,18],[42,18],[44,19],[44,21],[42,23],[35,23]],color:'#8c6b7a',floor:'tile',label:[39,22]},
   T:{name:'창고',poly:[[28,23],[35,23],[38,26],[38,32],[35,35],[28,35],[26,33],[26,26]],color:'#8d9690',floor:'cargo',label:[32,34]},
-  E:{name:'전기실',poly:[[17,23],[23,23],[25,25],[25,29],[16,29],[16,25]],color:'#a5a28b',floor:'tile',label:[20,28]},
+  E:{name:'전기실',poly:[[16,21],[19,21],[19,22],[23,22],[25,24],[25,29],[14,29],[14,23]],color:'#a0a08b',floor:'tile',label:[17,27]},
   S:{name:'보안실',poly:[[13,15],[16,15],[17,16],[17,20],[12,20],[12,16]],color:'#77968c',floor:'tile',label:[15,19]},
   R:{name:'원자로',poly:[[2,14],[6,14],[8,16],[8,21],[6,23],[2,23],[1,22],[1,16]],color:'#9290ab',floor:'tile',label:[4,22]},
   L:{name:'하부 엔진',poly:[[5,25],[11,25],[13,27],[13,30],[11,32],[5,32],[4,31],[4,26]],color:'#899190',floor:'plate',label:[8,31]},
@@ -558,9 +558,10 @@ function skeldGrid(){
   Object.entries(SKELD_ROOMS).forEach(([ch,o])=>{for(let r=0;r<38;r++)for(let c=0;c<64;c++)if(inside(c+.5,r+.5,o.poly))grid[r][c]=ch});
   const line=(a,b)=>{let[x,y]=a;for(let i=0;i<100;i++){for(let yy=y-1;yy<=y+1;yy++)for(let xx=x-1;xx<=x+1;xx++)if(grid[yy]?.[xx]===' ')grid[yy][xx]='+';if(x===b[0]&&y===b[1])break;if(x!==b[0])x+=Math.sign(b[0]-x);else y+=Math.sign(b[1]-y)}};
   SKELD_LINKS.forEach(points=>points.slice(1).forEach((p,i)=>line(points[i],p)));
-  // A single door off the lower corridor, with a blind corner behind it.
-  for(let c=16;c<25;c++)grid[28][c]=c>=20&&c<=22?'+':' ';
-  for(let c=20;c<25;c++)grid[26][c]=' ';
+  // The lower doorway opens onto a wide aisle around a solid breaker bank.
+  for(let c=14;c<25;c++)grid[28][c]=c>=20&&c<=22?'+':' ';
+  for(let c=20;c<=22;c++)grid[25][c]=' ';
+  for(let c=20;c<=22;c++)grid[22][c]=' ';
   [[15,8,1,'v'],[31,16,2,'h'],[40,8,3,'v'],[40,29,4,'v'],[21,28,5,'h']].forEach(([c,r,id,axis])=>{for(let d=-1;d<=1;d++){const x=c+(axis==='h'?d:0),y=r+(axis==='v'?d:0);if(grid[y]?.[x]&&grid[y][x]!==' ')grid[y][x]=String(id)}});
   return grid.map(row=>row.join(''));
 }
@@ -569,28 +570,29 @@ let SW=64,SH=38;
 let RM=Object.fromEntries(Object.entries(SKELD_ROOMS).map(([ch,o])=>[ch,[o.name,o.color,o.floor]]));RM['+']=['복도','#9ba8a7','grate'];
 let ST_RAW=[
   [42,20,'card','관리실',{fixture:[44,30],common:'card'}],
-  [17,25,'wires','전기실',{fixture:[34,47],common:'wires'}],[28,25,'wires','창고',{fixture:[34,47],common:'wires'}],[36,19,'wires','관리실',{fixture:[34,47],common:'wires'}],[55,15,'wires','항해실',{fixture:[34,47],common:'wires'}],[26,5,'wires','식당',{fixture:[34,47],common:'wires'}],[16,16,'wires','보안실',{fixture:[34,47],common:'wires'}],
-  [28,3,'dl','식당',{fixture:[48,28]}],[44,6,'dl','무기고',{fixture:[48,28]}],[59,14,'dl','항해실',{fixture:[48,28]}],[40,33,'dl','통신실',{fixture:[48,28]}],[18,24,'dl','전기실',{fixture:[48,28]}],[42,18,'ul','관리실',{fixture:[48,28]}],
+  [14,24,'wires','전기실',{fixture:[34,47],common:'wires'}],[28,25,'wires','창고',{fixture:[34,47],common:'wires'}],[36,19,'wires','관리실',{fixture:[34,47],common:'wires'}],[55,15,'wires','항해실',{fixture:[34,47],common:'wires'}],[26,5,'wires','식당',{fixture:[34,47],common:'wires'}],[16,16,'wires','보안실',{fixture:[34,47],common:'wires'}],
+  [28,3,'dl','식당',{fixture:[48,28]}],[44,6,'dl','무기고',{fixture:[48,28]}],[59,14,'dl','항해실',{fixture:[48,28]}],[40,33,'dl','통신실',{fixture:[48,28]}],[16,22,'dl','전기실',{fixture:[48,28]}],[42,18,'ul','관리실',{fixture:[48,28]}],
   [26,4,'trash','식당',{fixture:[42,46]}],[42,16,'trash','산소 공급실',{fixture:[42,46]}],[28,33,'trash','창고',{fixture:[62,38]}],
   [21,10,'sample','의무실',{fixture:[58,35]}],[21,15,'scan','의무실',{fixture:[76,58]}],[40,15,'o2filter','산소 공급실',{fixture:[40,46]}],
-  [6,6,'align','상부 엔진',{fixture:[37,43]}],[6,26,'align','하부 엔진',{fixture:[37,43]}],[6,21,'nums','원자로',{fixture:[41,43]}],[19,24,'divert','전기실',{fixture:[60,52]}],
+  [6,6,'align','상부 엔진',{fixture:[37,43]}],[6,26,'align','하부 엔진',{fixture:[37,43]}],[6,21,'nums','원자로',{fixture:[41,43]}],[22,23,'divert','전기실',{fixture:[60,52]}],
   [11,6,'accept','상부 엔진',{fixture:[32,35]}],[11,26,'accept','하부 엔진',{fixture:[32,35]}],[15,16,'accept','보안실',{fixture:[32,35]}],[48,8,'accept','무기고',{fixture:[32,35]}],[43,14,'accept','산소 공급실',{fixture:[32,35]}],[60,17,'accept','항해실',{fixture:[32,35]}],[46,29,'accept','보호막 제어실',{fixture:[32,35]}],[43,33,'accept','통신실',{fixture:[32,35]}],
   [34,26,'fuel','창고',{fixture:[34,40]}],[10,8,'fuel','상부 엔진',{fixture:[34,48]}],[10,28,'fuel','하부 엔진',{fixture:[34,48]}],
-  [58,19,'course','항해실',{fixture:[58,33]}],[60,19,'steer','항해실',{fixture:[45,38]}],[21,25,'time','전기실',{fixture:[42,53]}],[47,30,'shields','보호막 제어실',{fixture:[65,65]}],[46,10,'asteroids','무기고',{fixture:[69,55]}],[6,16,'sim','원자로',{fixture:[70,52]}],
-  [36,11,'ventclean','식당',{fixture:[44,28]}],[18,16,'ventclean','의무실',{fixture:[44,28]}],[47,11,'ventclean','무기고',{fixture:[44,28]}],[55,21,'ventclean','항해실',{fixture:[44,28]}],[17,24,'ventclean','전기실',{fixture:[44,28]}],
+  [58,19,'course','항해실',{fixture:[58,33]}],[60,19,'steer','항해실',{fixture:[45,38]}],[24,25,'time','전기실',{fixture:[42,53]}],[47,30,'shields','보호막 제어실',{fixture:[65,65]}],[46,10,'asteroids','무기고',{fixture:[69,55]}],[6,16,'sim','원자로',{fixture:[70,52]}],
+  [36,11,'ventclean','식당',{fixture:[44,28]}],[18,16,'ventclean','의무실',{fixture:[44,28]}],[47,11,'ventclean','무기고',{fixture:[44,28]}],[55,21,'ventclean','항해실',{fixture:[44,28]}],[16,26,'ventclean','전기실',{fixture:[44,28]}],
   [17,3,'trash','주방',{fixture:[42,46]}],[60,5,'course','전망실',{fixture:[58,33]}],[18,33,'time','정비실',{fixture:[42,53]}],[21,19,'dl','데이터실',{fixture:[48,28]}]
 ];
 let VT_RAW=[
   [47,11,1],[59,15,1],
   [36,11,2],[36,21,2],[51,21,2],
-  [18,16,3],[17,24,3],[16,18,3],
+  [18,16,3],[16,26,3],[16,18,3],
   [5,6,4],[3,15,4],
   [3,21,5],[5,30,5],
   [45,32,6],[55,21,6]
 ];
-let SPOT_RAW=[['light',19,23,0,'전기실'],['door',15,8,1,'서쪽 복도'],['door',31,16,2,'식당 출입구'],['door',40,8,3,'무기고 통로'],['door',40,29,4,'보호막 통로'],['door',21,28,5,'전기실 출입구'],['inv',58,19,0,'항해 교란'],['o2',40,14,0,'산소 공급실'],['reactor',3,15,0,'원자로'],['comm',40,33,0,'통신실']];
+const SKELD_LIGHT=[18,22];
+let SPOT_RAW=[['light',...SKELD_LIGHT,0,'전기실'],['door',15,8,1,'서쪽 복도'],['door',31,16,2,'식당 출입구'],['door',40,8,3,'무기고 통로'],['door',40,29,4,'보호막 통로'],['door',21,28,5,'전기실 출입구'],['inv',58,19,0,'항해 교란'],['o2',40,14,0,'산소 공급실'],['reactor',3,15,0,'원자로'],['comm',40,33,0,'통신실']];
 const SKELD_MAP={grid:SHIP,rm:RM,tasks:ST_RAW,vents:VT_RAW,spots:SPOT_RAW,
-  table:[31,9],start:[31,11],systems:[[19,23],[40,14],[3,15],[3,21]],
+  table:[31,9],start:[31,11],systems:[SKELD_LIGHT,[40,14],[3,15],[3,21]],
   devices:[{type:'admin',x:1580,y:860,room:'관리실'},{type:'cctv',x:580,y:660,room:'보안실',feeds:[[51,18],[31,18],[21,8],[10,18]]}],
   cameras:[{x:2060,y:740,mountX:2112,mountY:740,angle:Math.PI,label:'항해실 앞 통로'},{x:1260,y:740,mountX:1312,mountY:740,angle:Math.PI,label:'관리실 앞 통로'},{x:860,y:340,mountX:860,mountY:288,angle:Math.PI/2,label:'상부 엔진 · 식당 통로'},{x:420,y:740,mountX:368,mountY:740,angle:0,label:'원자로 · 보안실 통로'}],rooms:SKELD_ROOMS,
   solids:[[1075,218,130,84],[1315,218,130,84],[1195,338,130,84],[1075,458,130,84],[1315,458,130,84],[217,293,166,94],[217,1093,166,94],[84,653,95,174],[712,460,48,66],[712,565,48,66],[865,460,48,66],[1126,1086,108,108],[1244,1146,88,88],[1138,1198,64,64],[650,86,205,28],[2230,274,130,32],[655,1430,215,28],[930,766,35,58]]
@@ -604,6 +606,7 @@ let selectedMap=localStorage.getItem('amMap')||'skeld',selectedMode=normalizeGam
 localStorage.setItem('amMode',selectedMode);
 const MAP_DATA={"mira":{"rooms":[["I",3,22,14,10],["D",35,29,5,5],["E",35,24,5,4],["J",28,24,6,8],["K",25,18,4,8],["L",29,12,9,7],["M",18,11,7,9],["G",40,8,5,5],["F",49,8,6,5],["H",40,2,15,5],["A",42,25,5,8],["B",49,25,12,8],["C",45,34,16,3],["N",43,18,5,4]],"links":[[10,31,10,34],[10,34,34,34],[34,34,34,25],[34,31,36,31],[31,30,34,30],[27,24,31,25],[27,18,27,15],[24,15,30,15],[34,25,45,20],[45,20,55,25],[45,20,46,10],[44,10,50,10],[46,10,46,5],[45,31,51,31],[55,32,55,35]],"tasks":[[8,27,"fuel","발사대"],[36,31,"scan","의무실"],[37,25,"code","통신실"],[30,26,"wires","탈의실"],[33,14,"sample","실험실"],[30,16,"nums","실험실"],[20,14,"sim","원자로"],[22,16,"divert","원자로"],[51,10,"code","관리실"],[41,10,"dl","사무실"],[43,10,"ul","사무실"],[43,4,"o2filter","온실"],[52,4,"wires","온실"],[43,28,"trash","창고"],[54,27,"trash","식당"],[57,28,"code","식당"],[58,35,"asteroids","발코니"],[48,35,"course","발코니"]],"vents":[[7,28,1],[30,27,1],[27,22,1],[20,18,1],[35,16,1],[42,11,1],[47,4,1],[52,11,1],[53,24,1],[54,35,1],[38,32,1]],"spots":[["light",41,11,0,"전등"],["o2",47,4,0,"산소"],["reactor",20,14,0,"원자로"],["comm",37,25,0,"통신"]],"table":[54,29],"start":[9,28],"systems":[[41,11],[47,4],[20,14],[23,14]],"outside":false,"names":{"A":"창고","B":"식당","C":"발코니","D":"의무실","E":"통신실","F":"관리실","G":"사무실","H":"온실","I":"발사대","J":"탈의실","K":"소독실","L":"실험실","M":"원자로","N":"삼거리"}},"polus":{"rooms":[["A",22,2,11,10],["B",25,23,17,7],["C",31,31,10,6],["D",17,22,6,6],["E",3,21,9,9],["F",9,14,9,6],["G",3,14,5,6],["H",43,11,18,8],["I",56,20,5,4],["J",49,29,11,6],["K",27,16,9,6],["L",42,32,5,4],["M",16,31,8,5],["N",3,31,8,5]],"links":[[27,11,27,14],[7,16,11,16],[14,19,14,22],[9,20,9,23],[7,29,7,32],[20,27,20,30],[27,26,23,26],[34,29,34,32],[40,34,44,34],[46,34,51,32],[58,18,58,21],[58,23,58,30],[44,17,40,17],[32,21,32,23]],"tasks":[[27,5,"fuel","수송선"],[29,25,"card","사무실"],[36,25,"code","사무실"],[35,33,"code","관리실"],[19,24,"dl","통신실"],[7,24,"o2filter","산소실"],[5,27,"trash","산소실"],[12,16,"wires","전기실"],[5,16,"dl","보안실"],[48,14,"sample","실험실"],[57,14,"scan","실험실"],[53,31,"nums","표본실"],[30,18,"fuel","창고"],[19,33,"asteroids","무기고"],[7,33,"time","보일러실"],[37,34,"ul","관리실"]],"vents":[[28,11,1],[30,18,1],[20,25,1],[7,25,2],[14,17,2],[5,17,2],[46,16,3],[57,15,3],[56,32,3],[36,34,4],[18,33,4]],"spots":[["light",12,16,0,"전등"],["o2",7,24,0,"산소"],["reactor",6,12,0,"서쪽 지진계"],["reactor",40,12,0,"동쪽 지진계"],["comm",19,24,0,"통신"]],"table":[32,26],"start":[27,8],"systems":[[12,16],[7,24],[6,12],[40,12]],"outside":true,"names":{"A":"수송선","B":"사무실","C":"관리실","D":"통신실","E":"산소실","F":"전기실","G":"보안실","H":"실험실","I":"상부 소독실","J":"표본실","K":"창고","L":"하부 소독실","M":"무기고","N":"보일러실"}},"airship":{"rooms":[["A",1,15,8,7],["B",11,3,9,9],["C",22,5,7,5],["F",29,1,13,4],["G",30,7,11,6],["L",43,6,9,9],["M",54,8,5,8],["R",54,18,9,9],["J",18,16,11,7],["Q",30,17,13,6],["P",44,17,8,7],["E",46,28,8,6],["I",35,26,10,8],["D",28,28,6,7],["H",17,28,9,7],["N",11,23,6,8],["K",10,34,7,3],["O",10,14,6,5],["S",50,25,3,3]],"links":[[8,18,19,18],[14,11,14,15],[19,8,23,8],[26,8,32,10],[30,3,30,8],[39,10,44,10],[51,12,55,12],[56,15,56,19],[51,20,55,20],[52,24,52,29],[49,33,44,32],[36,29,33,30],[30,32,25,32],[20,22,20,29],[14,29,18,30],[13,30,13,35],[24,20,32,20],[41,20,45,20],[14,18,14,24],[42,24,42,27],[47,14,47,18]],"tasks":[[4,18,"course","조종실"],[15,7,"dial","금고"],[24,7,"code","함교"],[31,30,"dl","보안실"],[50,30,"scan","의무실"],[34,3,"card","회의실"],[33,10,"wires","틈새 공간"],[21,31,"trash","주방"],[38,28,"wires","전기실"],[24,19,"fuel","엔진실"],[13,35,"time","전망 데크"],[47,10,"dl","기록실"],[56,11,"code","라운지"],[13,26,"asteroids","무기고"],[12,16,"code","통신실"],[47,20,"nums","샤워실"],[34,20,"trash","중앙 홀"],[57,22,"ul","화물실"],[51,26,"divert","환기실"]],"vents":[[4,19,1],[15,8,1],[24,7,1],[22,20,2],[34,10,2],[21,31,2],[47,11,3],[56,12,3],[58,22,3],[31,31,4],[39,29,4]],"spots":[["light",38,28,0,"전등"],["o2",50,30,0,"산소"],["reactor",23,19,0,"충돌 방지"],["comm",12,16,0,"통신"]],"table":[35,3],"start":[34,20],"systems":[[38,28],[50,30],[32,10],[39,10]],"outside":false,"names":{"A":"조종실","B":"금고","C":"함교","D":"보안실","E":"의무실","F":"회의실","G":"틈새 공간","H":"주방","I":"전기실","J":"엔진실","K":"전망 데크","L":"기록실","M":"라운지","N":"무기고","O":"통신실","P":"샤워실","Q":"중앙 홀","R":"화물실","S":"환기실"}},"fungle":{"rooms":[["C",17,3,12,9],["F",8,12,10,7],["H",5,20,12,7],["E",13,28,8,7],["A",27,21,8,7],["B",35,22,5,6],["I",33,12,7,8],["N",43,15,6,7],["O",52,3,10,5],["Q",45,8,7,7],["P",55,14,7,7],["M",54,28,8,7],["L",43,31,7,6],["K",25,29,7,7],["J",32,29,10,8],["D",3,12,5,7],["G",3,28,8,4]],"links":[],"tasks":[[30,24,"code","회의실"],[37,24,"wires","기숙사"],[22,7,"fuel","수송선"],[5,15,"time","해변"],[16,31,"trash","주방"],[12,15,"card","식당"],[6,29,"course","부두"],[10,23,"dial","스플래시 존"],[36,15,"trash","창고"],[37,33,"sim","정글"],[28,32,"sample","실험실"],[46,33,"o2filter","온실"],[58,31,"nums","원자로"],[45,18,"course","망루"],[57,5,"code","통신실"],[58,17,"time","상부 엔진실"],[48,11,"fuel","웅덩이"],[45,34,"dl","온실"],[47,35,"ul","온실"]],"vents":[[12,16,1],[10,24,1],[28,33,1],[22,8,1],[36,16,2],[38,32,2],[58,32,2],[56,5,3],[48,12,3],[58,18,3]],"spots":[["light",36,15,0,"전등"],["o2",46,33,0,"산소"],["reactor",58,31,0,"원자로"],["comm",57,5,0,"통신"]],"table":[30,24],"start":[22,8],"systems":[[36,15],[46,33],[58,31],[58,17]],"outside":true,"names":{"A":"회의실","B":"기숙사","C":"수송선","D":"해변","E":"주방","F":"식당","G":"부두","H":"스플래시 존","I":"창고","J":"정글","K":"실험실","L":"온실","M":"원자로","N":"망루","O":"통신실","P":"상부 엔진실","Q":"웅덩이"}}};
 if(!MAP_DATA.polus.tasks.some(t=>t[2]==='temperature'))MAP_DATA.polus.tasks.push([50,17,'temperature','실험실']);
+MAP_DATA.polus.links.push([6,12,6,14]);
 const ISLAND_CABLE=[[45,24],[45,31]];
 const FUNGLE_SHORE=[[7,1],[17,2],[29,1],[39,3],[52,1],[59,4],[62,11],[61,18],[62,25],[59,34],[52,37],[43,36],[35,37],[27,35],[18,37],[7,37],[2,32],[1,24],[2,17],[1,10],[3,4]];
 function fungleRebuildPlan(){return {
@@ -613,6 +616,19 @@ function fungleRebuildPlan(){return {
   paths:[[[22,8],[22,11],[18,14],[17,19],[20,23],[24,23],[30,24],[37,24],[40,21],[40,16],[40,10],[35,10],[30,10],[25,10],[22,8]],[[5,15],[10,15],[14,20],[20,22],[24,23]],[[10,15],[10,23],[15,25],[22,25],[24,23]],[[15,25],[17,28],[16,31],[23,32],[28,32],[30,28],[30,24]],[[28,32],[37,33],[42,33],[46,33],[51,34],[58,31],[58,25],[53,24],[46,25],[40,21]],[[40,10],[48,11],[53,10],[57,5]],[[48,11],[45,18],[46,25]],[[58,17],[58,23],[53,24]],[[58,17],[57,12],[53,10]],[[5,15],[5,23],[6,29],[10,33],[16,31]],[[36,15],[36,16],[40,16]]]
 }}
 function funglePointInPoly(x,y,p){let a=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const u=p[i],v=p[j];if((u[1]>y)!==(v[1]>y)&&x<(v[0]-u[0])*(y-u[1])/(v[1]-u[1])+u[0])a=!a}return a}
+function connectedMapRows(grid,start){
+  const seen=Array.from({length:SH},()=>Array(SW).fill(false)),queue=[start];
+  seen[start[1]][start[0]]=true;
+  for(let i=0;i<queue.length;i++){
+    const [x,y]=queue[i];
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const c=x+dx,r=y+dy;
+      if(!grid[r]?.[c]||grid[r][c]===' '||seen[r][c])continue;
+      seen[r][c]=true;queue.push([c,r]);
+    }
+  }
+  return grid.map((row,r)=>row.map((ch,c)=>seen[r][c]?ch:' ').join(''));
+}
 function fungleGrid(){
   const d=MAP_DATA.fungle,plan=fungleRebuildPlan(),g=Array.from({length:SH},()=>Array(SW).fill(' ')),land=Array.from({length:SH},()=>Array(SW).fill(false)),keep=Array.from({length:SH},()=>Array(SW).fill(false));
   for(let r=0;r<SH;r++)for(let c=0;c<SW;c++)if(funglePointInPoly(c+.5,r+.5,plan.shore)){g[r][c]='+';land[r][c]=true}
@@ -622,11 +638,7 @@ function fungleGrid(){
   const hot=[...d.tasks,...d.vents,...d.systems,d.table,d.start,...ISLAND_CABLE,...d.spots.map(s=>[s[1],s[2]])];
   for(const[c,r]of hot)protect(c,r,2);
   for(const poly of [...plan.masses,...plan.ridges])for(let r=0;r<SH;r++)for(let c=0;c<SW;c++)if(land[r][c]&&!keep[r][c]&&funglePointInPoly(c+.5,r+.5,poly))g[r][c]=' ';
-  // Keep every usable floor tile in the same connected component as the crash-site spawn.
-  const seen=Array.from({length:SH},()=>Array(SW).fill(false)),q=[d.start];seen[d.start[1]][d.start[0]]=true;
-  for(let i=0;i<q.length;i++){const[x,y]=q[i];for(const[dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;if(g[yy]?.[xx]&&g[yy][xx]!==' '&&!seen[yy][xx]){seen[yy][xx]=true;q.push([xx,yy])}}}
-  for(let r=0;r<SH;r++)for(let c=0;c<SW;c++)if(g[r][c]!==' '&&!seen[r][c])g[r][c]=' ';
-  return g.map(r=>r.join(''));
+  return connectedMapRows(g,d.start);
 }
 function polusGrid(){
  const d=MAP_DATA.polus,g=Array.from({length:SH},()=>Array(SW).fill(' '));
@@ -644,10 +656,23 @@ function polusGrid(){
    if(door)g[y][x]='+';
    else if(x===48||x===60||y===28||y===35)g[y][x]=' ';
  }
- return g.map(r=>r.join(''));
+ return connectedMapRows(g,d.start);
 }
 function customGrid(id){if(id==='polus')return polusGrid();if(id==='fungle')return fungleGrid();const d=MAP_DATA[id],g=Array.from({length:SH},()=>Array(SW).fill(' ')),room=(ch,x,y,w,h)=>{for(let r=y;r<y+h;r++)for(let c=x;c<x+w;c++)g[r][c]=ch},path=(x1,y1,x2,y2)=>{let x=x1,y=y1;const step=(a,b)=>a===b?a:a+(b>a?1:-1);for(let z=0;z<100;z++){for(let r=y-1;r<=y+1;r++)for(let c=x-1;c<=x+1;c++)if(r>=0&&r<SH&&c>=0&&c<SW&&g[r][c]===' ')g[r][c]='+';if(x===x2&&y===y2)break;if(x!==x2)x=step(x,x2);if(y!==y2)y=step(y,y2)}};d.rooms.forEach(a=>room(...a));d.links.forEach(a=>path(...a));return g.map(r=>r.join(''))}
-function setMap(id){selectedMap=MAP_INFO[id]?id:'skeld';currentMap=selectedMap;localStorage.setItem('amMap',selectedMap);if(selectedMap==='skeld'){({grid:SHIP,rm:RM,tasks:ST_RAW,vents:VT_RAW,spots:SPOT_RAW}=SKELD_MAP);TABLE_POS=SKELD_MAP.table;START_POS=SKELD_MAP.start;[LP,PA,RA,RB]=SKELD_MAP.systems.map(([c,r])=>cc(c,r))}else{const d=MAP_DATA[selectedMap];SHIP=customGrid(selectedMap);const colors=['#27384b','#34384e','#3a3547','#2c4650','#41404a','#315044','#3d4b5b','#314957','#46463b','#3b3e55'];RM={'+':[d.outside?'정글 길':'복도',d.outside?'#40533b':'#283347',d.outside?'grass':'grate']};Object.entries(d.names).forEach(([k,n],i)=>RM[k]=[n,colors[i%colors.length],['plate','tile','grate'][i%3]]);ST_RAW=d.tasks;VT_RAW=d.vents;SPOT_RAW=d.spots;TABLE_POS=d.table;START_POS=d.start;[LP,PA,RA,RB]=d.systems.map(([c,r])=>cc(c,r))}}
+function setMap(id){
+  selectedMap=MAP_INFO[id]?id:'skeld';currentMap=selectedMap;localStorage.setItem('amMap',selectedMap);
+  if(selectedMap==='skeld'){
+    ({grid:SHIP,rm:RM,tasks:ST_RAW,vents:VT_RAW,spots:SPOT_RAW}=SKELD_MAP);
+    TABLE_POS=SKELD_MAP.table;START_POS=SKELD_MAP.start;[LP,PA,RA,RB]=SKELD_MAP.systems.map(([c,r])=>cc(c,r));
+    return;
+  }
+  const d=MAP_DATA[selectedMap],colors=['#27384b','#34384e','#3a3547','#2c4650','#41404a','#315044','#3d4b5b','#314957','#46463b','#3b3e55'];
+  SHIP=customGrid(selectedMap);
+  const passage=selectedMap==='polus'?['설원','#8589a0','snow']:selectedMap==='fungle'?['야외 길','#40533b','grass']:['복도','#283347','grate'];
+  RM={'+':passage};
+  Object.entries(d.names).forEach(([k,n],i)=>RM[k]=[n,colors[i%colors.length],['plate','tile','grate'][i%3]]);
+  ST_RAW=d.tasks;VT_RAW=d.vents;SPOT_RAW=d.spots;TABLE_POS=d.table;START_POS=d.start;[LP,PA,RA,RB]=d.systems.map(([c,r])=>cc(c,r));
+}
 const SPOTI={light:'🔦',door:'🚪',inv:'🔀',o2:'💨',reactor:'☢️',comm:'📡'};
 const cc=(c,r)=>({x:c*CELL+CELL/2,y:r*CELL+CELL/2});
 const cellCh=(c,r)=>r>=0&&r<SH&&c>=0&&c<SW?SHIP[r][c]:' ';
@@ -1118,8 +1143,15 @@ function drawSkeldBackdropNative(g,rn,FLOORS){
   [[2110,1135,0],[2110,1245,.7854],[2010,1345,.7854]].forEach(([x,y,a])=>{g.save();g.translate(x,y);g.rotate(a);rr(-9,-34,18,68,'#697b70','#43564d',8);g.fillStyle='#879586';g.fillRect(-4,-26,8,52);g.restore()});
   // Communication desk, paper logs and radio stack.
   desk(1640,1357,151,48);[[1590,1343],[1633,1343],[1680,1343]].forEach(([x,y],i)=>screen(x,y,32,23,i===1?'#a6c49c':'#a4cbd4'));rr(1541,1350,30,58,'#627b7a','#3e5957',4);for(let i=0;i<3;i++)rr(1546,1356+i*15,20,8,'#bac4b6','#3b5756',2);
-  // Visible wiring follows the room edges instead of crossing the walking area.
-  cable([[680,941],[680,925],[896,925],[896,967]],'#414d42',4);cable([[691,936],[723,954],[853,954],[882,982]],'#9a743f',3);cable([[687,932],[747,973],[829,973],[885,994]],'#b26c65',3);cable([[690,929],[767,942],[894,942]],'#798657',3);
+  // Recessed conduits join the rear panels; the center row is the solid breaker bank.
+  cable([[586,977],[598,916],[639,889],[662,889]],'#414d42',9);
+  cable([[586,977],[598,916],[639,889],[662,889]],'#949f7c',3);
+  cable([[743,907],[754,927],[834,927],[882,946]],'#48554b',9);
+  cable([[743,905],[754,924],[834,924],[882,944]],'#c7a66a',2.5);
+  const breaker=cc(...SKELD_LIGHT);
+  rr(breaker.x-16,breaker.y-19,32,33,'#4d6259','#304644',4);
+  g.fillStyle='#b4c18c';g.fillRect(breaker.x-9,breaker.y-12,18,5);
+  for(const dx of [-7,0,7]){g.fillStyle='#283b38';g.fillRect(breaker.x+dx-2,breaker.y,4,7)}
   // Four distinct annexes add useful destinations around the original circulation loop.
   desk(754,100,205,30);rr(666,86,49,25,'#c3c7b0','#53645d',3);
   g.strokeStyle='#5c746e';g.lineWidth=2;g.strokeRect(674,91,31,15);
@@ -1144,7 +1176,20 @@ function drawSkeldBackdropNative(g,rn,FLOORS){
   g.lineCap='square';for(let pass=0;pass<2;pass++){g.strokeStyle=pass?'#7b9294':'#172c34';g.lineWidth=pass?3:12;g.beginPath();for(let r=0;r<SH;r++)for(let c=0;c<SW;c++)if(floor(c,r)){
     const x=c*CELL,y=r*CELL;if(!floor(c,r-1)){g.moveTo(x,y);g.lineTo(x+CELL,y)}if(!floor(c+1,r)){g.moveTo(x+CELL,y);g.lineTo(x+CELL,y+CELL)}if(!floor(c,r+1)){g.moveTo(x,y+CELL);g.lineTo(x+CELL,y+CELL)}if(!floor(c-1,r)){g.moveTo(x,y);g.lineTo(x,y+CELL)}
   }g.stroke()}
-  DOORS.forEach(([wx,wy,bw,bh])=>{const[x,y,ww,hh]=[wx,wy,bw,bh].map(v=>v/MAP_SCALE);g.fillStyle='#4f6b70';g.fillRect(x+3,y+3,ww-6,hh-6);g.strokeStyle='#a3c4c4';g.lineWidth=3;g.beginPath();g.moveTo(x+6,y+6);g.lineTo(x+ww-6,y+6);g.moveTo(x+6,y+hh-6);g.lineTo(x+ww-6,y+hh-6);g.stroke()});
+  rr(804,1004,112,32,'#3a5556','#233b3d',4);
+  for(let k=0;k<3;k++){
+    const x=809+k*36;
+    rr(x,1009,31,22,'#63807b','#405959',3);
+    for(let step=0;step<3;step++){
+      g.fillStyle='#304b4c';g.fillRect(x+5+step*7,1016,4,9);
+    }
+    g.fillStyle=k===1?'#d9ad61':'#96c7a2';g.fillRect(x+22,1013,4,2);
+  }
+  DOORS.forEach(([wx,wy,bw,bh,group])=>{const[x,y,ww,hh]=[wx,wy,bw,bh].map(v=>v/MAP_SCALE);const electrical=group===5;
+    g.fillStyle=electrical?'#7e908e':'#4f6b70';g.fillRect(x+3,y+3,ww-6,hh-6);
+    g.strokeStyle=electrical?'#c6ab69':'#a3c4c4';g.lineWidth=3;
+    g.beginPath();g.moveTo(x+(electrical?0:6),y+6);g.lineTo(x+ww-(electrical?0:6),y+6);g.moveTo(x+(electrical?0:6),y+hh-6);g.lineTo(x+ww-(electrical?0:6),y+hh-6);g.stroke();
+  });
   drawMapEdgeFinish(g,'skeld');
   drawMapApproaches(g,'skeld');
   drawPremiumInteriorDetails(g,'skeld');
@@ -1755,7 +1800,18 @@ function drawFungleRebuiltBackdropNative(g,rn){
     }else if(ch==='G'){
       plank(x+7,y+12,rw-14,rh-24,'#8c8170');for(let j=0;j<5;j++){const xx=x+23+j*(rw-46)/4;line([[xx,y+18],[xx,y+rh-18]],'#554f42',4)}for(const xx of [x+10,x+rw-10])for(const yy of [y+18,y+rh-18]){oval(xx,yy,9,7,'#b9a17d');oval(xx-1,yy-2,5,3,'#d3bd8e')}
     }else if(ch==='H'){
-      const water=g.createLinearGradient(cx-rw*.32,cy,cx+rw*.32,cy);water.addColorStop(0,'#85bdbf');water.addColorStop(.5,'#4f9fac');water.addColorStop(1,'#76bdbe');oval(cx,cy,rw*.38,rh*.32,'#b7c9af');g.fillStyle=water;g.beginPath();g.ellipse(cx,cy,rw*.35,rh*.28,-.08,0,T);g.fill();for(let j=0;j<5;j++){const xx=cx-rw*.24+j*rw*.12;g.strokeStyle='#d5f3df8a';g.lineWidth=1.5;g.beginPath();g.ellipse(xx,cy+12+(j%2)*10,17,4,0,.2,2.8);g.stroke()}for(let j=0;j<3;j++)line([[cx-43+j*35,cy+20],[cx-43+j*35,cy-24]],'#e0dfbd',4);
+      const water=g.createLinearGradient(cx-rw*.32,cy,cx+rw*.32,cy);
+      water.addColorStop(0,'#bfccaa');water.addColorStop(.5,'#85b7af');water.addColorStop(1,'#c3cc9f');
+      oval(cx,cy,rw*.38,rh*.32,'#ddc59a');
+      g.fillStyle=water;g.beginPath();g.ellipse(cx,cy,rw*.35,rh*.28,-.08,0,T);g.fill();
+      for(let j=0;j<6;j++){
+        const xx=cx-rw*.28+j*rw*.106,yy=cy+(j%2?27:-28);
+        g.strokeStyle='#e2edd38a';g.lineWidth=1.4;g.beginPath();g.ellipse(xx,yy,17,4,0,.2,2.8);g.stroke();
+      }
+      // A real station sits on the plank walk through the ankle-deep basin.
+      const [u,v]=d.tasks.find(t=>t[3]===name),deckY=(v+.5)*C;
+      plank(x+rw*.13,deckY-14,rw*.74,28,'#9d8769');
+      plank((u+.5)*C-31,deckY-23,62,46,'#ad9671');
     }else if(ch==='I'){
       for(let j=0;j<7;j++){const xx=x+28+(j%3)*(rw-76)/3,yy=y+35+Math.floor(j/3)*67,s=32+j%3*7;shade(xx,yy,s,s);box(xx,yy,s,s,'#708d79','#3f5b51',3);g.strokeStyle='#a9baa0';g.lineWidth=2;g.strokeRect(xx+5,yy+5,s-10,s-10);line([[xx+6,yy+s/2],[xx+s-6,yy+s/2]],'#4b685b',2)}
     }else if(ch==='N'){
@@ -3131,6 +3187,7 @@ function hStart(){
   const catalog=taskCatalog(),common=shuffled(catalog.common).slice(0,Math.min(catalog.common.length,Math.max(0,Math.round(CFG.common??1))));tasks=[];bodies=[];stains=[];meet=null;deviceView=null;
   ids.forEach(id=>{
     const q=players[id],r=rl[id];
+    q.sightRuns=null;q.lz='';
     const plan=gameMode==='hide'&&isImp(r)?[]:makeTaskPlan(common,selectPersonalTasks(catalog.personal)),tk=plan.map(t=>t.sid);
     Object.assign(q,spawn[id],{rx:spawn[id].x,ry:spawn[id].y,a:true,v:false,seatUntil:0,mt:0,lk:Date.now(),r,iv:0,ms:null,sh:0,shBy:null,ju:false,iu:false,ccd:0,ocd:0,icd:0,su:r==='ga'?2:r==='sf'||r==='md'?1:0,cc:0,mc:0,sc:0,vt:0,vcd:0,bt:null,sus:null,said:0,tk,tm:plan,dn:tk.map(()=>0)});
     const role={r,su:q.su,plan,im:isImp(r)?imL:[],ni:imL.length,hideHunter:gameMode==='hide'?imL[0]?.id:'',pt:q.lp?{id:q.lp,nm:players[q.lp].nm,c:players[q.lp].c}:null};
@@ -3492,7 +3549,8 @@ function hMeet(p,d){
   if(d.k==='call'){if(criticalSabotage()||Date.now()<(q.meetReadyAt||0)||!nearTbl(q,80)||(q.mt||0)>=CFG.mtgs)return;q.mt=(q.mt||0)+1;q.meetReadyAt=Date.now()+30000;lastBz='';w=q.nm+' 긴급 회의 소집!'}
   else{const b=reportableBody(q,100,d.bodyId||'');if(!b)return;reportedBody=b;lastBz=roomOf(b.x,b.y);w=q.nm+' 시체 신고!'}
   if(reportedBody)for(const detective of Object.values(players).filter(o=>o.a&&o.r==='det')){const row={id:roundId+':'+reportedBody.id+':'+reportedBody.born,victim:reportedBody.victim||players[reportedBody.id]?.nm||'크루원',at:reportedBody.born,locations:reportedBody.locations||{}};detective.detCases=detective.detCases||[];detective.detCases.push(row);if(detective.detCases.length>8)detective.detCases.shift();privateFx(detective.id,{t:'detective-case',case:{id:row.id,victim:row.victim,at:row.at}})}
-  doorLocks={};phase='meet';stopUploadedSound('alert');reviveFx=null;bodies=[];stains=[];sab=null;sabNext=Date.now()+CFG.sabcd*1000;meet={id:roundId+':'+Date.now()+':'+p,s:'talk',end:Date.now()+normalizeGameCfg(CFG).talk*1000,votes:{},w,kind:d.k,caller:p,bodyId:reportedBody?.id||'',nextBotAt:Date.now()+rnd(1000,2000),lastBot:null};
+  const startedAt=Date.now();
+  doorLocks={};phase='meet';stopUploadedSound('alert');reviveFx=null;bodies=[];stains=[];sab=null;sabNext=startedAt+CFG.sabcd*1000;meet={id:roundId+':'+startedAt+':'+p,startedAt,s:'talk',end:startedAt+normalizeGameCfg(CFG).talk*1000,votes:{},w,kind:d.k,caller:p,bodyId:reportedBody?.id||'',nextBotAt:startedAt+rnd(1000,2000),lastBot:null};
   emergencyReadyAt=Date.now()+30000;emergencyClaim=null;hFx({t:'meeting',map:currentMap,kind:d.k,nm:q.nm,c:q.c,bodyC:reportedBody?.c,reason:q.bot?q.meetingReason||'확인할 내용이 있어':''});
   Object.values(players).forEach(x=>{x.v=false;x.ms=null;x.iv=0;x.oil=0;x.oilFocusId=null;x.oilFocusAt=0;x.said=0;x.nx=0;x.li=0;x.sd={};x.ch={};x.contextSaid=false});meetLog=[];
 }
@@ -3517,7 +3575,7 @@ function tally(al){
   taskBarRound=roundId;taskBarCommit=progress();
   emergencyReadyAt=Date.now()+30000;botReportReadyAt=Date.now()+6000;emergencyClaim=null;meet=null;phase='play';meetS=null;
   const meetingSpawn=meetingSpawnPlan(Object.keys(players));
-  Object.values(players).forEach(q=>{q.sus=null;q.chatIncident=null;q.suspicionEvidence=null;q.chatMemory=null;q.meetingReason=null;q.cur=null;q.bt=null;const pos=meetingSpawn[q.id];if(pos)Object.assign(q,pos,{rx:pos.x,ry:pos.y,v:false})});
+  Object.values(players).forEach(q=>{q.sus=null;q.chatIncident=null;q.suspicionEvidence=null;q.chatMemory=null;q.bodySight=null;q.hs=[];q.sightRuns=null;q.lz='';q.ls=null;q.meetingReason=null;q.cur=null;q.bt=null;const pos=meetingSpawn[q.id];if(pos)Object.assign(q,pos,{rx:pos.x,ry:pos.y,v:false})});
   if(ejd)hFx({t:'ej',c:ejd,msg,map:currentMap,remainingImpostors:Object.values(players).filter(q=>q.a&&isImp(q.r)).length});hFx({t:'res',msg});hFx({t:'tp',spawn:meetingSpawn});
   if(jt)check('🤡 광대 승리! (추방됨)');else check();
 }
@@ -3926,6 +3984,46 @@ function botObservedIdentity(actor){
   const apparent=Object.values(players).find(p=>p.nm===look.nm&&p.c===look.c);
   return{id:apparent?.id||null,nm:look.nm,c:look.c};
 }
+function rememberBotSightings(q,all,n){
+  q.lz=actualRoomLabel(q)||roomOf(q.x,q.y);
+  const history=q.hs||(q.hs=[]),previous=q.sightRuns,next=new Map();
+  for(const other of all){
+    if(other.id===q.id||!other.a||other.v||other.mapRide||other.iv>n||!near(q,other,280)||!botPerceives(q,other.x,other.y,n))continue;
+    const apparent=botObservedIdentity(other),room=actualRoomLabel(other);
+    if(!apparent.id||!room)continue;
+    const last=previous?.get(other.id),continued=last&&last.id===apparent.id&&n-last.t<=500&&Math.hypot(last.x-other.x,last.y-other.y)<=CELL*1.5;
+    let sight=last;
+    if(continued&&last.r===room)Object.assign(sight,{t:n,x:other.x,y:other.y});
+    else{
+      sight={id:apparent.id,r:room,since:n,t:n,x:other.x,y:other.y,from:continued?last.r:null};
+      history.push(sight);
+    }
+    next.set(other.id,sight);
+    q.ls={id:apparent.id,z:room};
+  }
+  q.sightRuns=next;
+  if(history.length>36)history.splice(0,history.length-36);
+}
+function botBodyObservation(q){
+  const sight=q.bodySight;
+  return meet?.kind==='rep'&&sight?.round===roundId&&sight.id===meet.bodyId&&Date.now()-sight.at<60000?sight:null;
+}
+function botOpenArea(room){return room==='복도'||room===RM['+']?.[0]}
+function botRecentSighting(q,id){
+  let latest=null;
+  for(const sight of q.chatMemory?.sightings||[])if(sight.id===id&&(!latest||sight.t>latest.t))latest=sight;
+  return latest;
+}
+function botObservedRoute(q,target,room){
+  const body=botBodyObservation(q),home=room||body?.room;
+  const passages=(q.chatMemory?.sightings||[]).filter(s=>s.id===target.id&&s.from&&s.from!==s.r&&Date.now()-s.since<30000).sort((a,b)=>b.since-a.since);
+  const step=passages.find(s=>home?(s.from===home||s.r===home):!botOpenArea(s.from)||!botOpenArea(s.r));
+  if(!step)return null;
+  const leaving=!botOpenArea(step.from)&&(botOpenArea(step.r)||step.from===home),where=leaving?step.from:step.r;
+  if(leaving&&body?.room===where&&body.at<=step.since&&step.since-body.at<=3500)
+    return target.nm+' 나오기 전에 난 '+where+'에서 이미 시체 봤어. 방 안에서 뭘 했는지는 몰라.';
+  return target.nm+' '+where+(leaving?'에서 나오는 건 봤어. 안에서는 못 봤고.':'에 들어가는 건 봤어. 그 뒤로는 몰라.');
+}
 function clearBotReport(q,b,n){
   if(b.reportBody?.reporter===q.id){b.reportBody.reporter=null;b.reportBody.reportUntil=0}
   b.reportBody=null;b.reportAt=0;b.reportDistance=Infinity;b.reportProgressAt=0;
@@ -3949,7 +4047,7 @@ function botInspectBody(q,b,all,n){
   const key=body.id+':'+body.born;
   const seen=all.filter(o=>o.id!==q.id&&o.a&&!o.v&&!(o.iv>n)&&near(q,o,230)&&near(o,body,190)&&botPerceives(q,o.x,o.y,n));
   if(!q.bodySight||q.bodySight.key!==key){
-    q.bodySight={key,id:body.id,round:roundId,room:roomOf(body.x,body.y),at:n,
+    q.bodySight={key,id:body.id,round:roundId,room:actualRoomLabel(body)||roomOf(body.x,body.y),at:n,
       fresh:n-(body.born||0)<(body.stand||0),with:seen.map(o=>botObservedIdentity(o).id).filter(Boolean)};
   }
   if(!isImp(q.r)&&!q.sus){
@@ -3992,12 +4090,12 @@ function rememberBotEvent(kind,victim,actor,details={}){
   if(actor.iv>n)return;
   const seen=(q,target)=>near(q,target,320)&&botPerceives(q,target.x,target.y,n);
   const witnesses=Object.values(players).filter(q=>q.a&&!q.v&&q.id!==actor.id&&q.id!==victim.id&&seen(q,victim)&&seen(q,actor));
-  const publicWitness=kind==='kill'&&witnesses.filter(q=>!isImp(q.r)).length>=2;
   witnesses.filter(q=>q.bot).forEach(q=>{
     // A distant lover death cannot reveal the other person's hidden relationship.
     if(kind==='lover'&&q.chatIncident?.kind==='kill')return;
+    const publicWitness=kind==='kill'&&witnesses.some(other=>other!==q&&!isImp(other.r)&&botPerceives(q,other.x,other.y,n));
     const event={kind,victim:disp(victim).nm,victimId:victim.id,actor:apparent.nm,actorId:apparent.id,
-      at:n,round:roundId,room:roomOf(victim.x,victim.y),publicWitness};
+      at:n,round:roundId,room:actualRoomLabel(victim)||roomOf(victim.x,victim.y),publicWitness};
     if(kind==='kill'&&details.bold)event.bold=true;
     if(kind==='vent'&&details.ventShow)event.ventShow=true;
     q.chatIncident=event;
@@ -4037,11 +4135,13 @@ function botContextLine(q,log){
     if(event.kind==='shot')return event.actor+' 총 쏘는 건 봤어. 보안관인지 물어봐';
     if(event.kind==='lover')return event.victim+'도 바로 쓰러졌어. 연인인지는 모르겠고';
   }
-  const sight=q.bodySight;
-  if(!q.contextSaid&&meet.kind==='rep'&&sight?.round===roundId&&sight.id===meet.bodyId&&Date.now()-sight.at<60000){
+  const sight=botBodyObservation(q);
+  if(!q.contextSaid&&sight){
     q.contextSaid=true;
+    const observed=sight.with.map(id=>players[id]).filter(p=>p?.a).map(p=>botObservedRoute(q,p,sight.room)).find(Boolean);
+    if(observed)return observed;
     if(q.id===meet.caller)return sight.room+'에서 내가 신고했어.'+(sight.fresh?' 아직 서 있던 거 보니 방금 죽은 듯':' 죽이는 건 못 봤어');
-    if(sight.with.includes(meet.caller))return '나도 '+sight.room+'에서 같이 봤어. 범인은 못 봤고';
+    if(sight.with.includes(meet.caller))return '신고자도 '+sight.room+' 근처에 있었어. 난 시체만 봤고';
     return sight.room+' 시체는 나도 봤어. 누가 죽였는지는 몰라';
   }
   const topic=[...log].reverse().find(m=>m.nm!==q.nm&&/오발|보안관|연인|자작극|셀프리폿|확시|확미|링크|경크/.test(m.t));
@@ -4239,6 +4339,7 @@ const BOT_HEARSAY=/(?:봤대|봤다던|라던데|(?:죽였|킬했|처치했)대|
 const BOT_CONDITIONAL_VOTE=/(?:아니면|아니었으면|아닌\s*거면|틀리면|틀렸으면).{0,35}(?:찍|투표|의심|동선)/;
 const BOT_FIRSTHAND=/(?:직접|내\s*눈|보는\s*앞에서)|(?:봤어|봤음|봤다|봤는데|봄(?:\s|$|[.!?ㅋ])|목격)/;
 const BOT_QUESTION=/(?:[?？]|봤냐|봤니|봤나|하는\s*건가|거야\s*\?|맞(?:냐|니|음\?)|누가\s*봤|본\s*사람)/;
+const BOT_REPORT_TIMING=/(?:신고|리폿|리포트)\s*(?:나기\s*)?직전|(?:신고|리폿|리포트)(?:하기)?\s*바로\s*전/;
 function normalizeTestimony(text){
   return String(text||'').normalize('NFC').replace(/밴트/g,'벤트').replace(/봣/g,'봤')
     .replace(/(?<![\p{L}\p{N}])(?:죽엿|주겻)/gu,'죽였')
@@ -4283,13 +4384,13 @@ function botReadTestimony(text,al){
     beforeKill.find(m=>/^[은는이가]$/.test(m.particle))||beforeKill.find(m=>!/[을를]/.test(m.particle));
   const nearBody=/(?:시체|사체).{0,20}(?:근처|옆|주변)|(?:근처|옆).{0,15}(?:시체|사체)/;
   const vent=/벤트\s*(?:.{0,14}(?:탔|타는|탐|나왔|들어|썼|씀|봤|봄|쇼))/;
-  const rows=[],room=agent&&!asks?botSpeechRoom(text):null;
+  const rows=[],room=agent&&!asks?botSpeechRoom(text):null,reportTiming=BOT_REPORT_TIMING.test(text);
   for(const m of annotated){
     if(m.addressed)continue;
     const {local}=m;
     if(BOT_RETRACTION.test(local))rows.push({target:m.id,weight:0,kind:'retract'});
     else if(m===agent&&negativeKill)rows.push({target:m.id,weight:0,kind:'retract'});
-    else if(m===agent&&!asks&&!hearsay)rows.push({target:m.id,weight:witness?3.15:2.55,kind:witness?'witness':'claim',room});
+    else if(m===agent&&!asks&&!hearsay)rows.push({target:m.id,weight:witness?3.15:2.55,kind:witness?'witness':'claim',room,reportTiming});
     else if(asks)continue;
     else if(/(?:스캔|확미|실드|소행성|쓰레기).{0,28}(?:봤|봄|목격)|확시(?:야|임|다|\s|$)/.test(local))rows.push({target:m.id,weight:-2.5,kind:'defense'});
     else if(/(?:계속|내내|처음부터).{0,18}(?:같이|함께)|(?:같이|함께).{0,18}(?:계속|내내|있었)/.test(local))rows.push({target:m.id,weight:-1.45,kind:'defense'});
@@ -4309,7 +4410,7 @@ function botTestimonyFollowup(text,speaker,at,claims,al){
   if(last.length!==1||!BOT_FIRSTHAND.test(text)||BOT_QUESTION.test(text)||BOT_HEARSAY.test(text)||BOT_CONDITIONAL_VOTE.test(text)||/못\s*(?:봤|봄)|안\s*(?:봤|봄)|아니|아님|아냐|착각|모르/.test(text))return null;
   // The same speaker can finish their sentence in a second chat bubble.
   if(botChatMentions(text,al).some(m=>!m.address&&!/^[을를]$/.test(m.particle)))return null;
-  if(BOT_KILL_REPORT.test(text))return{target:last[0].target,weight:3.15,kind:'witness',room:botSpeechRoom(text)};
+  if(BOT_KILL_REPORT.test(text))return{target:last[0].target,weight:3.15,kind:'witness',room:botSpeechRoom(text),reportTiming:BOT_REPORT_TIMING.test(text)};
   if(/밴트|벤트/.test(text)&&/탔|타는|탐|나왔|들어|썼|씀/.test(text))return{target:last[0].target,weight:2.05,kind:'vent'};
   return null;
 }
@@ -4333,7 +4434,7 @@ function botPublicClaims(al){
     }
     if(!lines.length&&!author.bot&&/^(?:(?:ㅇㅇ|맞아)[,\s]+)?나도\s*(?:직접\s*)?(?:봤[어음다]?|봄|목격했어)[.!\sㅋ]*$/.test(text)){
       const previous=[...claims.values()].reverse().find(r=>r.from!==author.id&&message.at-r.at<=12000&&['witness','claim','vent'].includes(r.kind)&&r.weight>=1.7);
-      if(previous)lines=[{target:previous.target,weight:previous.kind==='vent'?1.85:2.25,kind:previous.kind==='vent'?'vent':'witness'}];
+      if(previous)lines=[{target:previous.target,weight:previous.kind==='vent'?1.85:2.25,kind:previous.kind==='vent'?'vent':'witness',via:previous.from}];
     }
     for(const line of lines){
       if(line.target===author.id&&line.weight>0)continue;
@@ -4346,6 +4447,11 @@ function botPublicClaims(al){
     }
   }
   const rows=[...claims.values()];meet.ballotClaims={log:meetLog,length:meetLog.length,last,roster,rows};return rows;
+}
+function botContrarySighting(q,claim){
+  const startedAt=meet?.startedAt??meet?.conversation?.at;
+  if(meet?.kind!=='rep'||!claim.reportTiming||!claim.room||!Number.isFinite(startedAt))return null;
+  return (q.chatMemory?.sightings||[]).find(s=>s.id===claim.target&&s.r!==claim.room&&!botOpenArea(s.r)&&s.since<=startedAt-2000&&s.t>=startedAt-500)||null;
 }
 function botBallotAssessment(q,al){
   const others=al.filter(p=>p.a&&p.id!==q.id&&(!isImp(q.r)||!isImp(p.r))),empty={target:null,score:0,confidence:'none',reason:'none',supporters:0};if(!q?.a||!others.length||!meet)return empty;
@@ -4362,7 +4468,8 @@ function botBallotAssessment(q,al){
   for(const claim of botPublicClaims(al)){
     const row=scores.get(claim.target);if(!row||claim.from===q.id)continue;
     if(claim.kind==='challenge')continue;
-    row.score+=claim.weight*trust;
+    const doubt=claim.weight>0&&botContrarySighting(q,claim);
+    row.score+=claim.weight*trust*(doubt ? .4 : 1);
     if(claim.weight>0&&['witness','claim','body','vent'].includes(claim.kind))row.hasEvidence=true;
     if(claim.weight>0){row.sources.add(claim.from);if(claim.kind==='witness'||row.reason==='none')row.reason=claim.kind}
   }
@@ -4401,10 +4508,10 @@ function botTeammatePressure(q,al,onlyId=null){
   for(const mate of al){
     if(!mate.a||mate.id===q.id||!isImp(mate.r)||onlyId&&mate.id!==onlyId)continue;
     const publicRows=claims.filter(c=>c.target===mate.id&&c.from!==q.id);
-    const independent=publicRows.filter(c=>c.from!==mate.id&&['witness','claim'].includes(c.kind)&&c.weight>=2);
+    const independent=publicRows.filter(c=>c.from!==mate.id&&c.kind==='witness'&&!c.via&&c.weight>=2);
     const defenses=publicRows.filter(c=>c.weight<0).reduce((sum,c)=>sum-c.weight,0);
     const strength=independent.reduce((sum,c)=>sum+c.weight,0)-defenses;
-    const exposed=independent.some(c=>c.kind==='witness')&&new Set(independent.map(c=>c.from)).size>=2&&strength>=4.6;
+    const exposed=independent.length>=2&&strength>=4.6;
     if(exposed||publicRows.some(c=>c.from!==mate.id&&c.weight>0))pressures.push({mate,exposed,strength});
   }
   return pressures.sort((a,b)=>Number(b.exposed)-Number(a.exposed)||b.strength-a.strength)[0]||null;
@@ -4413,8 +4520,11 @@ function botTeammateLine(q,al,target){
   const pressure=botTeammatePressure(q,al,target);
   if(!pressure)return null;
   const {mate,exposed}=pressure;
-  if(exposed)return mate.nm+' 봤다는 사람이 둘 이상이네. 난 이번엔 '+mate.nm+' 쪽에 표 줄게.';
-  const seen=[...(q.chatMemory?.sightings||[])].reverse().find(s=>s.id===mate.id);
+  if(exposed){
+    const vote=meet.votes[q.id]||botVoteChoice(q,al);
+    return mate.nm+' 봤다는 사람이 둘 이상이네.'+(vote===mate.id?' 난 이번엔 '+mate.nm+' 쪽이야.':' 둘이 본 위치도 같은지 들어보자.');
+  }
+  const seen=botRecentSighting(q,mate.id);
   return seen?mate.nm+' '+seen.r+'에서 본 건 맞아. 그 뒤엔 어디 갔어?':mate.nm+' 얘기도 들어보자. 시체 옆에 있었다는 거야, 직접 본 거야?';
 }
 function botVoteChoice(q,al){
@@ -4518,8 +4628,8 @@ function botTick(){
     if(!q.bot||q.mapRide||(!q.a&&(isImp(q.r)||q.r==='jt')))return;
     const b=q.bt||(q.bt={path:[],mode:'idle',w:0,ti:-1,want:'',tick:0,lx:0,ly:0});
     b.tick++;
-    if((b.tick+botIndex)%20===0&&phase==='play'&&q.a&&!q.v&&n>=introEnd){q.lz=roomOf(q.x,q.y);const hs=q.hs=q.hs||[];all.filter(x=>x.id!==q.id&&x.a&&!x.v&&!(x.iv>n)&&Math.hypot(x.x-q.x,x.y-q.y)<280&&botPerceives(q,x.x,x.y,n)).forEach(o=>{const apparent=botObservedIdentity(o);if(!apparent.id)return;q.ls={id:apparent.id,z:roomOf(o.x,o.y)};hs.push({id:apparent.id,r:roomOf(o.x,o.y),t:n});if(hs.length>14)hs.shift()})}
     if(phase!=='play'||n<introEnd)return;
+    if((b.tick+botIndex)%4===0&&q.a&&!q.v&&gameMode==='classic')rememberBotSightings(q,all,n);
     if(tickBotVentEscape(q,b,all,n))return;rememberBotRoom(q,n);botPersona(q);
     const imp=isImp(q.r),worker=!imp&&q.r!=='jt'&&!finalHideActive(n);
     if(finalHideActive(n)&&b.want==='task'){releaseBotStation(q,b,n);q.cur=null}
@@ -4632,10 +4742,10 @@ function chatPacketSender(message,peer){
 function conversationState(){
   if(!meet)return null;
   if(!meet.conversation){
-    const at=Date.now();meet.conversation={at,queue:[],seen:new Map(),meanings:new Set(),turns:0};
+    const at=meet.startedAt??Date.now();meet.conversation={at,queue:[],seen:new Map(),meanings:new Set(),turns:0};
     for(const q of Object.values(players)){
       const task=q.cur||(at-(q.lastTaskAt||0)<30000?q.dl?.at(-1):null);
-      q.chatMemory={room:task?stRoom(task):q.lz||roomOf(q.x,q.y),task:task?LBL[task.k]||'장비 점검':null,
+      q.chatMemory={room:task?stRoom(task):q.lz||actualRoomLabel(q)||roomOf(q.x,q.y),task:task?LBL[task.k]||'장비 점검':null,
         sightings:(q.hs||[]).filter(h=>at-h.t<90000).map(h=>({...h})),event:q.chatIncident?{...q.chatIncident}:q.suspicionEvidence?{...q.suspicionEvidence}:null};
     }
   }
@@ -4749,6 +4859,7 @@ function humanReplyCandidate(ready){
     if(meet.caller===q.id&&['report','meeting','selfreport'].includes(m.intent))return 14;
     const event=botPublicEvidence(q,m.subject);
     if(event&&['accuse','evidence','followup','vent'].includes(m.intent))return 18;
+    if(m.intent==='accuse'&&m.subject&&m.subject!==q.id&&botRecentSighting(q,m.subject))return 16;
     if(m.intent==='accuse'&&m.subject===q.id)return 14;
     return event?10:0;
   };
@@ -4769,6 +4880,17 @@ function botPublicEvidence(q,targetId){
   const event=botKnownEvidence(q,targetId);
   return event&&isImp(q.r)&&isImp(players[event.actorId]?.r)&&['kill','vent'].includes(event.kind)?null:event;
 }
+function botAccusationReply(q,target,question){
+  const room=botSpeechRoom(question.text),reported=BOT_REPORT_TIMING.test(question.text);
+  const contrary=botContrarySighting(q,{target:target.id,room,reportTiming:reported});
+  if(contrary)return target.nm+' 신고 직전까지 '+contrary.r+'에서 보긴 했어. 네가 본 건 그 전이야?';
+  const route=botObservedRoute(q,target,room);
+  if(route)return route;
+  const sight=botRecentSighting(q,target.id);
+  if(sight)return target.nm+' '+sight.r+'에서 보긴 했는데, 그 뒤는 몰라.'+(reported?'':' 신고 직전이었어?');
+  if(room)return room+'에서 '+target.nm+' 직접 본 거야?'+(reported?' 입구 쪽이었어, 방 안이었어?':' 신고 직전이었어?');
+  return '어디서 본 건데? '+target.nm+' 죽이는 거 직접 봤어?';
+}
 function botHumanReply(q){
   const question=pendingHumanQuestion(q);if(!question)return null;
   const memory=q.chatMemory||{},recipients=question.recipients||question.targets;
@@ -4779,20 +4901,20 @@ function botHumanReply(q){
   if(recipients.length&&recipients.every(id=>!players[id]?.a))text=(players[recipients[0]]?.nm||'그 사람')+'은 죽어서 답 못 해';
   else if(question.intent==='where')text=botOwnAlibi(q);
   else if(question.intent==='seen'){
-    const sight=[...(memory.sightings||[])].reverse().find(h=>players[h.id]&&(!subject||h.id===subject));
+    const sight=subject?botRecentSighting(q,subject):[...(memory.sightings||[])].sort((a,b)=>b.t-a.t).find(h=>players[h.id]);
     if(event?.kind==='kill'&&(!subject||subject===event.actorId))text=botKillWitnessLine(event,'');
-    else text=sight?players[sight.id].nm+' '+sight.r+'에서 봤어. 그 뒤는 몰라':subject?'난 '+(target?.nm||'그 사람')+' 못 봤어':'난 누구 본 건 없는 듯';
+    else text=sight?botObservedRoute(q,players[sight.id],botSpeechRoom(question.text))||players[sight.id].nm+' '+sight.r+'에서 봤어. 그 뒤는 몰라':subject?'난 '+(target?.nm||'그 사람')+' 못 봤어':'난 누구 본 건 없는 듯';
   }else if(question.intent==='accuse'){
     if(target?.id===q.id||recipients.includes(q.id))text='나 아님. '+botOwnAlibi(q);
     else if(target?.a&&isImp(q.r)&&isImp(target.r))text=botTeammateLine(q,Object.values(players).filter(o=>o.a),target.id)||target.nm+' 말도 들어보자. 직접 본 거야?';
     else if(event?.kind==='kill')text=botKillWitnessLine(event,'나도 ');
-    else if(target){const sight=[...(memory.sightings||[])].reverse().find(h=>h.id===target.id),room=botSpeechRoom(question.text);text=sight?target.nm+' '+sight.r+'에서 보긴 했는데, 죽이는 건 못 봤어':room?room+'에서 '+target.nm+' 직접 본 거야? 신고 직전이었어?':'어디서 본 건데? '+target.nm+' 죽이는 거 직접 봤어?'}
+    else if(target)text=botAccusationReply(q,target,question);
     else text='누가 어디서 죽였어?';
   }else if(question.intent==='selfreport')text=event?.kind==='kill'&&meet.kind==='rep'&&meet.caller===event.actorId&&meet.bodyId===event.victimId?event.actor+' 죽이고 신고도 하더라. 내가 봤어':'신고한 것 말고 다른 근거 있어?';
   else if(question.intent==='meeting')text=q.id===meet.caller?(q.meetingReason||'내가 눌렀어. 확인할 게 있어서'):'난 안 눌렀어. 누른 사람 얘기 들어보자';
   else if(question.intent==='report'){
-    const sight=q.bodySight;
-    text=meet.kind!=='rep'?'시체 아니고 버튼이야':sight?.id===meet.bodyId?(q.id===meet.caller?'내가 ':'나도 ')+sight.room+'에서 봤어'+(sight.with?.length?'. 같이 본 사람도 있어':'. 죽이는 건 못 봤어'):'난 시체는 못 봤어. 신고자는 어디서 봤어?';
+    const sight=botBodyObservation(q);
+    text=meet.kind!=='rep'?'시체 아니고 버튼이야':sight?(q.id===meet.caller?'내가 ':'나도 ')+sight.room+'에서 봤어'+(sight.with?.length?'. 근처에 있던 사람은 봤어.':'. 죽이는 건 못 봤어'):'난 시체는 못 봤어. 신고자는 어디서 봤어?';
   }else if(question.intent==='clear'){
     const evidence=botVisualWitnessLine(q,Object.values(players),target?.id);
     if(evidence){(meet.visualStatements||=new Set()).add(evidence.id);text=evidence.text}
@@ -4809,9 +4931,9 @@ function botHumanReply(q){
     else if(target?.id===q.id)text=q.r==='eng'?'나 엔지니어라 벤트 탈 수 있어. 어디서 봤어?':'나 말하는 거야? 어디 벤트였는데?';
     else text=target?target.nm+' 벤트 타는 거 네가 직접 본 거야?':'누가 어디 벤트 탔어?';
   }else if(question.intent==='sighting'){
-    const sight=[...(memory.sightings||[])].reverse().find(h=>h.id===subject);
+    const sight=target&&botRecentSighting(q,target.id);
     const namedRoom=botSpeechRoom(question.text);
-    if(sight)text='난 '+target.nm+' '+sight.r+'에서 봤어. '+(namedRoom&&namedRoom!==sight.r?'그다음에 '+namedRoom+'로 간 건가?':'그 뒤로는 못 봤어');
+    if(sight)text=botObservedRoute(q,target,namedRoom)||'난 '+target.nm+' '+sight.r+'에서 봤어. '+(namedRoom&&namedRoom!==sight.r?'그다음에 '+namedRoom+'로 간 건가?':'그 뒤로는 못 봤어');
     else text=target?(namedRoom?namedRoom+'에서 ':'')+target.nm+' 본 건 알겠어. 신고 직전이야?':'언제쯤 본 거야?';
   }else if(question.intent==='followup'){
     if(event?.kind==='kill')text=botKillWitnessLine(event,'');
@@ -5608,7 +5730,7 @@ function drawLobbyGlassAtmosphere(g,n){
   g.save();g.beginPath();g.rect(0,0,70,WAIT_H);g.rect(WAIT_W-70,0,70,WAIT_H);g.clip();const cycle=Math.floor(n/11000),t=(n%11000)/700;if(t<1){const x=cycle%2?WAIT_W-60:12,y=110+t*180;g.globalAlpha=.55*Math.sin(t*Math.PI);g.strokeStyle='#c5e5ff';g.lineWidth=1.5;g.beginPath();g.moveTo(x-14,y-40);g.lineTo(x+20,y+20);g.stroke()}g.restore();
 }
 let roomNamePopup=null,roomNameState=null,criticalAlarmState={key:'',start:0};
-function actualRoomLabel(actor){const ch=cellCh(Math.floor(actor.x/CELL),Math.floor(actor.y/CELL));return !ch||ch===' '?null:ch==='+'||isDoorCell(ch)?'복도':RM[ch]?.[0]||null}
+function actualRoomLabel(actor){const ch=cellCh(Math.floor(actor.x/CELL),Math.floor(actor.y/CELL));return isDoorCell(ch)?RM['+'][0]:RM[ch]?.[0]||null}
 function drawRoomNamePopup(g,w,h,actor,n){
   if(phase!=='play'||!actor||n<introEnd){roomNamePopup=null;roomNameState=null;return}
   const room=actualRoomLabel(actor),key=currentMap+'|'+roundId;if(!room)return;
