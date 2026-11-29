@@ -568,24 +568,25 @@ function skeldGrid(){
 let SHIP=skeldGrid();
 let SW=64,SH=38;
 let RM=Object.fromEntries(Object.entries(SKELD_ROOMS).map(([ch,o])=>[ch,[o.name,o.color,o.floor]]));RM['+']=['복도','#9ba8a7','grate'];
+const SKELD_ELECTRICAL_VENT=[21,24];
 let ST_RAW=[
   [42,20,'card','관리실',{fixture:[44,30],common:'card'}],
-  [14,24,'wires','전기실',{fixture:[34,47],common:'wires'}],[28,25,'wires','창고',{fixture:[34,47],common:'wires'}],[36,19,'wires','관리실',{fixture:[34,47],common:'wires'}],[55,15,'wires','항해실',{fixture:[34,47],common:'wires'}],[26,5,'wires','식당',{fixture:[34,47],common:'wires'}],[16,16,'wires','보안실',{fixture:[34,47],common:'wires'}],
-  [28,3,'dl','식당',{fixture:[48,28]}],[44,6,'dl','무기고',{fixture:[48,28]}],[59,14,'dl','항해실',{fixture:[48,28]}],[40,33,'dl','통신실',{fixture:[48,28]}],[16,22,'dl','전기실',{fixture:[48,28]}],[42,18,'ul','관리실',{fixture:[48,28]}],
+  [14,24,'wires','전기실',{mount:[577,980,560,980],common:'wires'}],[28,25,'wires','창고',{fixture:[34,47],common:'wires'}],[36,19,'wires','관리실',{fixture:[34,47],common:'wires'}],[55,15,'wires','항해실',{fixture:[34,47],common:'wires'}],[26,5,'wires','식당',{fixture:[34,47],common:'wires'}],[16,16,'wires','보안실',{fixture:[34,47],common:'wires'}],
+  [28,3,'dl','식당',{fixture:[48,28]}],[44,6,'dl','무기고',{fixture:[48,28]}],[59,14,'dl','항해실',{fixture:[48,28]}],[40,33,'dl','통신실',{fixture:[48,28]}],[16,22,'dl','전기실',{mount:[656,861,656,840]}],[42,18,'ul','관리실',{fixture:[48,28]}],
   [26,4,'trash','식당',{fixture:[42,46]}],[42,16,'trash','산소 공급실',{fixture:[42,46]}],[28,33,'trash','창고',{fixture:[62,38]}],
   [21,10,'sample','의무실',{fixture:[58,35]}],[21,15,'scan','의무실',{fixture:[76,58]}],[40,15,'o2filter','산소 공급실',{fixture:[40,46]}],
-  [6,6,'align','상부 엔진',{fixture:[37,43]}],[6,26,'align','하부 엔진',{fixture:[37,43]}],[6,21,'nums','원자로',{fixture:[41,43]}],[22,23,'divert','전기실',{fixture:[60,52]}],
-  [11,6,'accept','상부 엔진',{fixture:[32,35]}],[11,26,'accept','하부 엔진',{fixture:[32,35]}],[15,16,'accept','보안실',{fixture:[32,35]}],[48,8,'accept','무기고',{fixture:[32,35]}],[43,14,'accept','산소 공급실',{fixture:[32,35]}],[60,17,'accept','항해실',{fixture:[32,35]}],[46,29,'accept','보호막 제어실',{fixture:[32,35]}],[43,33,'accept','통신실',{fixture:[32,35]}],
-  [34,26,'fuel','창고',{fixture:[34,40]}],[10,8,'fuel','상부 엔진',{fixture:[34,48]}],[10,28,'fuel','하부 엔진',{fixture:[34,48]}],
-  [58,19,'course','항해실',{fixture:[58,33]}],[60,19,'steer','항해실',{fixture:[45,38]}],[24,25,'time','전기실',{fixture:[42,53]}],[47,30,'shields','보호막 제어실',{fixture:[65,65]}],[46,10,'asteroids','무기고',{fixture:[69,55]}],[6,16,'sim','원자로',{fixture:[70,52]}],
-  [36,11,'ventclean','식당',{fixture:[44,28]}],[18,16,'ventclean','의무실',{fixture:[44,28]}],[47,11,'ventclean','무기고',{fixture:[44,28]}],[55,21,'ventclean','항해실',{fixture:[44,28]}],[16,26,'ventclean','전기실',{fixture:[44,28]}],
+  [6,6,'align','상부 엔진',{mount:[245,281,245,297]}],[6,26,'align','하부 엔진',{mount:[245,1081,245,1097]}],[6,21,'nums','원자로',{fixture:[41,43]}],[22,23,'divert','전기실',{mount:[896,937,896,920]}],
+  [10,6,'accept','상부 엔진',{mount:[420,217,420,200]}],[11,26,'accept','하부 엔진',{fixture:[32,35]}],[15,16,'accept','보안실',{fixture:[32,35]}],[48,8,'accept','무기고',{fixture:[32,35]}],[43,14,'accept','산소 공급실',{fixture:[32,35]}],[60,17,'accept','항해실',{fixture:[32,35]}],[45,27,'accept','보호막 제어실',{fixture:[32,35]}],[43,33,'accept','통신실',{fixture:[32,35]}],
+  [34,26,'fuel','창고',{fixture:[34,40]}],[10,8,'fuel','상부 엔진',{mount:[397,340,381,340]}],[10,28,'fuel','하부 엔진',{mount:[397,1140,381,1140]}],
+  [58,19,'course','항해실',{fixture:[58,33]}],[60,19,'steer','항해실',{fixture:[45,38]}],[24,25,'time','전기실',{mount:[979,1019,1000,1019]}],[47,30,'shields','보호막 제어실',{fixture:[65,65]}],[46,10,'asteroids','무기고',{fixture:[69,55]}],[6,16,'sim','원자로',{fixture:[70,52]}],
+  [36,11,'ventclean','식당',{fixture:[44,28]}],[18,16,'ventclean','의무실',{fixture:[44,28]}],[47,11,'ventclean','무기고',{fixture:[44,28]}],[55,21,'ventclean','항해실',{fixture:[44,28]}],[...SKELD_ELECTRICAL_VENT,'ventclean','전기실',{fixture:[44,28]}],
   [17,3,'trash','주방',{fixture:[42,46]}],[60,5,'course','전망실',{fixture:[58,33]}],[18,33,'time','정비실',{fixture:[42,53]}],[21,19,'dl','데이터실',{fixture:[48,28]}]
 ];
 let VT_RAW=[
   [47,11,1],[59,15,1],
   [36,11,2],[36,21,2],[51,21,2],
-  [18,16,3],[16,26,3],[16,18,3],
-  [5,6,4],[3,15,4],
+  [18,16,3],[...SKELD_ELECTRICAL_VENT,3],[16,18,3],
+  [11,6,4],[3,15,4],
   [3,21,5],[5,30,5],
   [45,32,6],[55,21,6]
 ];
@@ -607,7 +608,8 @@ localStorage.setItem('amMode',selectedMode);
 const MAP_DATA={"mira":{"rooms":[["I",3,22,14,10],["D",35,29,5,5],["E",35,24,5,4],["J",28,24,6,8],["K",25,18,4,8],["L",29,12,9,7],["M",18,11,7,9],["G",40,8,5,5],["F",49,8,6,5],["H",40,2,15,5],["A",42,25,5,8],["B",49,25,12,8],["C",45,34,16,3],["N",43,18,5,4]],"links":[[10,31,10,34],[10,34,34,34],[34,34,34,25],[34,31,36,31],[31,30,34,30],[27,24,31,25],[27,18,27,15],[24,15,30,15],[34,25,45,20],[45,20,55,25],[45,20,46,10],[44,10,50,10],[46,10,46,5],[45,31,51,31],[55,32,55,35]],"tasks":[[8,27,"fuel","발사대"],[36,31,"scan","의무실"],[37,25,"code","통신실"],[30,26,"wires","탈의실"],[33,14,"sample","실험실"],[30,16,"nums","실험실"],[20,14,"sim","원자로"],[22,16,"divert","원자로"],[51,10,"code","관리실"],[41,10,"dl","사무실"],[43,10,"ul","사무실"],[43,4,"o2filter","온실"],[52,4,"wires","온실"],[43,28,"trash","창고"],[54,27,"trash","식당"],[57,28,"code","식당"],[58,35,"asteroids","발코니"],[48,35,"course","발코니"]],"vents":[[7,28,1],[30,27,1],[27,22,1],[20,18,1],[35,16,1],[42,11,1],[47,4,1],[52,11,1],[53,24,1],[54,35,1],[38,32,1]],"spots":[["light",41,11,0,"전등"],["o2",47,4,0,"산소"],["reactor",20,14,0,"원자로"],["comm",37,25,0,"통신"]],"table":[54,29],"start":[9,28],"systems":[[41,11],[47,4],[20,14],[23,14]],"outside":false,"names":{"A":"창고","B":"식당","C":"발코니","D":"의무실","E":"통신실","F":"관리실","G":"사무실","H":"온실","I":"발사대","J":"탈의실","K":"소독실","L":"실험실","M":"원자로","N":"삼거리"}},"polus":{"rooms":[["A",22,2,11,10],["B",25,23,17,7],["C",31,31,10,6],["D",17,22,6,6],["E",3,21,9,9],["F",9,14,9,6],["G",3,14,5,6],["H",43,11,18,8],["I",56,20,5,4],["J",49,29,11,6],["K",27,16,9,6],["L",42,32,5,4],["M",16,31,8,5],["N",3,31,8,5]],"links":[[27,11,27,14],[7,16,11,16],[14,19,14,22],[9,20,9,23],[7,29,7,32],[20,27,20,30],[27,26,23,26],[34,29,34,32],[40,34,44,34],[46,34,51,32],[58,18,58,21],[58,23,58,30],[44,17,40,17],[32,21,32,23]],"tasks":[[27,5,"fuel","수송선"],[29,25,"card","사무실"],[36,25,"code","사무실"],[35,33,"code","관리실"],[19,24,"dl","통신실"],[7,24,"o2filter","산소실"],[5,27,"trash","산소실"],[12,16,"wires","전기실"],[5,16,"dl","보안실"],[48,14,"sample","실험실"],[57,14,"scan","실험실"],[53,31,"nums","표본실"],[30,18,"fuel","창고"],[19,33,"asteroids","무기고"],[7,33,"time","보일러실"],[37,34,"ul","관리실"]],"vents":[[28,11,1],[30,18,1],[20,25,1],[7,25,2],[14,17,2],[5,17,2],[46,16,3],[57,15,3],[56,32,3],[36,34,4],[18,33,4]],"spots":[["light",12,16,0,"전등"],["o2",7,24,0,"산소"],["reactor",6,12,0,"서쪽 지진계"],["reactor",40,12,0,"동쪽 지진계"],["comm",19,24,0,"통신"]],"table":[32,26],"start":[27,8],"systems":[[12,16],[7,24],[6,12],[40,12]],"outside":true,"names":{"A":"수송선","B":"사무실","C":"관리실","D":"통신실","E":"산소실","F":"전기실","G":"보안실","H":"실험실","I":"상부 소독실","J":"표본실","K":"창고","L":"하부 소독실","M":"무기고","N":"보일러실"}},"airship":{"rooms":[["A",1,15,8,7],["B",11,3,9,9],["C",22,5,7,5],["F",29,1,13,4],["G",30,7,11,6],["L",43,6,9,9],["M",54,8,5,8],["R",54,18,9,9],["J",18,16,11,7],["Q",30,17,13,6],["P",44,17,8,7],["E",46,28,8,6],["I",35,26,10,8],["D",28,28,6,7],["H",17,28,9,7],["N",11,23,6,8],["K",10,34,7,3],["O",10,14,6,5],["S",50,25,3,3]],"links":[[8,18,19,18],[14,11,14,15],[19,8,23,8],[26,8,32,10],[30,3,30,8],[39,10,44,10],[51,12,55,12],[56,15,56,19],[51,20,55,20],[52,24,52,29],[49,33,44,32],[36,29,33,30],[30,32,25,32],[20,22,20,29],[14,29,18,30],[13,30,13,35],[24,20,32,20],[41,20,45,20],[14,18,14,24],[42,24,42,27],[47,14,47,18]],"tasks":[[4,18,"course","조종실"],[15,7,"dial","금고"],[24,7,"code","함교"],[31,30,"dl","보안실"],[50,30,"scan","의무실"],[34,3,"card","회의실"],[33,10,"wires","틈새 공간"],[21,31,"trash","주방"],[38,28,"wires","전기실"],[24,19,"fuel","엔진실"],[13,35,"time","전망 데크"],[47,10,"dl","기록실"],[56,11,"code","라운지"],[13,26,"asteroids","무기고"],[12,16,"code","통신실"],[47,20,"nums","샤워실"],[34,20,"trash","중앙 홀"],[57,22,"ul","화물실"],[51,26,"divert","환기실"]],"vents":[[4,19,1],[15,8,1],[24,7,1],[22,20,2],[34,10,2],[21,31,2],[47,11,3],[56,12,3],[58,22,3],[31,31,4],[39,29,4]],"spots":[["light",38,28,0,"전등"],["o2",50,30,0,"산소"],["reactor",23,19,0,"충돌 방지"],["comm",12,16,0,"통신"]],"table":[35,3],"start":[34,20],"systems":[[38,28],[50,30],[32,10],[39,10]],"outside":false,"names":{"A":"조종실","B":"금고","C":"함교","D":"보안실","E":"의무실","F":"회의실","G":"틈새 공간","H":"주방","I":"전기실","J":"엔진실","K":"전망 데크","L":"기록실","M":"라운지","N":"무기고","O":"통신실","P":"샤워실","Q":"중앙 홀","R":"화물실","S":"환기실"}},"fungle":{"rooms":[["C",17,3,12,9],["F",8,12,10,7],["H",5,20,12,7],["E",13,28,8,7],["A",27,21,8,7],["B",35,22,5,6],["I",33,12,7,8],["N",43,15,6,7],["O",52,3,10,5],["Q",45,8,7,7],["P",55,14,7,7],["M",54,28,8,7],["L",43,31,7,6],["K",25,29,7,7],["J",32,29,10,8],["D",3,12,5,7],["G",3,28,8,4]],"links":[],"tasks":[[30,24,"code","회의실"],[37,24,"wires","기숙사"],[22,7,"fuel","수송선"],[5,15,"time","해변"],[16,31,"trash","주방"],[12,15,"card","식당"],[6,29,"course","부두"],[10,23,"dial","스플래시 존"],[36,15,"trash","창고"],[37,33,"sim","정글"],[28,32,"sample","실험실"],[46,33,"o2filter","온실"],[58,31,"nums","원자로"],[45,18,"course","망루"],[57,5,"code","통신실"],[58,17,"time","상부 엔진실"],[48,11,"fuel","웅덩이"],[45,34,"dl","온실"],[47,35,"ul","온실"]],"vents":[[12,16,1],[10,24,1],[28,33,1],[22,8,1],[36,16,2],[38,32,2],[58,32,2],[56,5,3],[48,12,3],[58,18,3]],"spots":[["light",36,15,0,"전등"],["o2",46,33,0,"산소"],["reactor",58,31,0,"원자로"],["comm",57,5,0,"통신"]],"table":[30,24],"start":[22,8],"systems":[[36,15],[46,33],[58,31],[58,17]],"outside":true,"names":{"A":"회의실","B":"기숙사","C":"수송선","D":"해변","E":"주방","F":"식당","G":"부두","H":"스플래시 존","I":"창고","J":"정글","K":"실험실","L":"온실","M":"원자로","N":"망루","O":"통신실","P":"상부 엔진실","Q":"웅덩이"}}};
 if(!MAP_DATA.polus.tasks.some(t=>t[2]==='temperature'))MAP_DATA.polus.tasks.push([50,17,'temperature','실험실']);
 MAP_DATA.polus.links.push([6,12,6,14]);
-const ISLAND_CABLE=[[45,24],[45,31]];
+const ISLAND_CABLE=[[47,20],[39,31]];
+const ISLAND_CABLE_SAG=12,ISLAND_CABLE_HOOK=22.5;
 const FUNGLE_SHORE=[[7,1],[17,2],[29,1],[39,3],[52,1],[59,4],[62,11],[61,18],[62,25],[59,34],[52,37],[43,36],[35,37],[27,35],[18,37],[7,37],[2,32],[1,24],[2,17],[1,10],[3,4]];
 function fungleRebuildPlan(){return {
   shore:[[7,2],[12,1],[16,3],[23,2],[29,1],[35,3],[40,2],[44,4],[51,1],[56,2],[61,4],[63,8],[61,12],[63,17],[62,21],[63,26],[61,29],[63,34],[60,37],[53,38],[49,38],[44,38],[40,36],[36,38],[31,37],[27,37],[22,37],[17,36],[12,38],[7,36],[4,34],[2,31],[3,27],[1,24],[2,21],[1,17],[3,13],[1,10],[3,7],[3,4]],
@@ -692,10 +694,14 @@ function taskHardware(station, column, row) {
   const builtIn = currentMap === 'skeld' && ['scan','asteroids','shields'].includes(kind);
   const round = ['scan','shields'].includes(kind);
   const engine = kind === 'fuel' && /엔진/.test(station.rn);
-  const mounted = ['wires','accept','divert','align','sim','time','nums','temperature'].includes(kind) || engine;
+  const mounted = ['wires','accept','divert','align','sim','time','nums','temperature','dl','ul','steer','o2filter'].includes(kind) || engine;
   const sharesVent = kind !== 'ventclean' && VT_RAW.some(([c,r]) => c === column && r === row);
   const sharesMeeting = kind === 'code' && column === TABLE_POS[0] && row === TABLE_POS[1];
-  if (sharesVent || sharesMeeting) {
+  if (station.mount) {
+    // Hand-positioned dials and consoles attach to a machine or wall in native map pixels.
+    const [fx,fy,mx,my]=station.mount;
+    x=fx*MAP_SCALE;y=fy*MAP_SCALE;wall=[mx-fx,my-fy];
+  } else if (sharesVent || sharesMeeting) {
     const direction = cellCh(column + 1,row) === ' ' ? -1 : 1;
     x += direction * (sharesMeeting ? 43 : 38) * MAP_SCALE;
     if (sharesMeeting) [width,height] = [49,34];
@@ -768,8 +774,13 @@ function paintShipTaskFixture(g, station) {
     g.fillStyle=color; g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill();
   };
   if (f.wall) {
-    line([f.wall,[0,0]],'#283c45',6);
-    line([f.wall,[0,0]],'#879b93',2);
+    const [ax,ay]=f.wall;
+    const across=Math.abs(ax)>Math.abs(ay);
+    line([[ax-(across?0:8),ay-(across?8:0)],[ax+(across?0:8),ay+(across?8:0)]],metal,9);
+    line([f.wall,[0,0]],'#283c45',9);
+    line([f.wall,[0,0]],'#a49a72',3);
+    box(-w-5,-h-4,2*w+10,2*h+8,'#465c5b',4);
+    for(const dx of [-w-2,w+2])disc(dx,0,1.35,'#c5c0a4');
   }
   if (kind === 'scan' || kind === 'shields') {
     taskHardwarePath(g,f); g.fillStyle='#315451'; g.fill(); g.strokeStyle='#a6b5ae'; g.lineWidth=2; g.stroke();
@@ -1148,6 +1159,10 @@ function drawSkeldBackdropNative(g,rn,FLOORS){
   cable([[586,977],[598,916],[639,889],[662,889]],'#949f7c',3);
   cable([[743,907],[754,927],[834,927],[882,946]],'#48554b',9);
   cable([[743,905],[754,924],[834,924],[882,944]],'#c7a66a',2.5);
+  for(const [offset,ink] of [[0,'#ac7465'],[7,'#d6b46e'],[14,'#6991a5']]){
+    const run=[[590,981+offset],[628,1007+offset],[731,1013+offset],[789,1018+offset],[807,1018+offset]];
+    cable(run,'#465450',5.5);cable(run,ink,2);
+  }
   const breaker=cc(...SKELD_LIGHT);
   rr(breaker.x-16,breaker.y-19,32,33,'#4d6259','#304644',4);
   g.fillStyle='#b4c18c';g.fillRect(breaker.x-9,breaker.y-12,18,5);
@@ -1263,7 +1278,13 @@ function drawReferenceBackdropNative(g,rn,FLOORS){
     }else if(/의무/.test(name)){
       for(let j=0;j<3;j++){const yy=y+42+j*(rh-80)/3;for(const xx of [x+24,x+rw-62]){rr(xx,yy,43,48,'#6798b3');rr(xx+4,yy+4,35,14,'#d7e8dc','#8bacaa',4);rr(xx+4,yy+22,35,21,'#a0c2cf','#749ca6',3)}}
     }else if(/실험|표본/.test(name)){
-      rr(x+25,y+25,rw-50,40,'#9aa9a1');for(let j=0;j<5;j++){const xx=x+45+j*(rw-95)/5;rr(xx,y+17,9,30,'#c9dedb','#6e9397',3);g.fillStyle=j===3?'#d68fa0':'#98abd9';g.fillRect(xx+2,y+30,5,14)}screen(x+rw-55,y+rh-52,50,29);table(cx,cy,65,42,'#8eaaa3');
+      rr(x+25,y+25,rw-50,40,'#9aa9a1');for(let j=0;j<5;j++){const xx=x+45+j*(rw-95)/5;rr(xx,y+17,9,30,'#c9dedb','#6e9397',3);g.fillStyle=j===3?'#d68fa0':'#98abd9';g.fillRect(xx+2,y+30,5,14)}screen(x+rw-55,y+rh-52,50,29);
+      const sample=STATIONS.find(t=>t.rn===name&&t.k==='sample');
+      if(sample){
+        const hx=sample.hardware.x/MAP_SCALE,hy=sample.hardware.y/MAP_SCALE;
+        rr(hx-54,hy-24,111,51,'#7e9994','#4e6b6c',7);
+        for(let j=0;j<3;j++)rr(hx-45+j*8,hy-8,5,22,j===1?'#d3a1ad':'#b5d6cf','#56787a',2);
+      }else table(cx,cy,65,42,'#8eaaa3');
     }else if(/온실|산소/.test(name)){
       ellipse(cx,y+rh*.36,34,32,'#92cab1');rr(cx-22,y+rh*.36-40,44,59,'#a4d3c1','#547f75',12);for(let j=0;j<4;j++){plant(x+40+j*(rw-80)/3,y+rh-55,.8)}
     }else if(/원자로/.test(name)){
@@ -1281,7 +1302,15 @@ function drawReferenceBackdropNative(g,rn,FLOORS){
       if(/관리/.test(name)){table(cx,cy+20,90,55,'#739e8a');screen(cx,cy+17,60,30)}
       if(/기록/.test(name)){for(let j=0;j<4;j++)rr(x+20,y+95+j*30,35,24,'#c1b27e')}
     }else if(/전기/.test(name)){
-      for(let j=0;j<4;j++){rr(x+25+j*(rw-70)/4,y+25,30,38,'#94a191');line([[x+40+j*(rw-70)/4,y+62],[x+50+j*(rw-70)/4,cy],[cx,y+rh-35]],['#a66b67','#b0a85a','#5f7da0','#85875a'][j],3)}
+      const board=STATIONS.find(t=>t.rn===name&&t.k==='wires');
+      const hx=board?board.hardware.x/MAP_SCALE:cx,hy=board?board.hardware.y/MAP_SCALE:cy;
+      for(let j=0;j<4;j++){
+        const rack=x+25+j*(rw-70)/4,tail=hx+(j-1.5)*9;
+        rr(rack,y+25,30,38,'#788d87');
+        line([[rack+15,y+62],[rack+15,y+75],[tail,hy+25],[tail,hy+12]],'#415453',6);
+        line([[rack+15,y+62],[rack+15,y+75],[tail,hy+25],[tail,hy+12]],['#c58177','#c7aa64','#7891b2','#a2a770'][j],2.5);
+      }
+      rr(hx-30,hy-22,60,44,'#627b76','#3f5959',4);
     }else if(/소독|샤워/.test(name)){
       rr(x+15,y+15,rw-30,16,'#7dabad','#537b83',3);rr(x+15,y+rh-32,rw-30,16,'#7dabad','#537b83',3);for(let j=0;j<4;j++)ellipse(cx-27+j*18,cy,4,4,'#d0eeee');
     }else if(/수송선|발사대/.test(name)){
@@ -1303,7 +1332,6 @@ function drawReferenceBackdropNative(g,rn,FLOORS){
   drawMapEdgeFinish(g,id);
   drawCorridorRails(g,id);
   drawMapApproaches(g,id);
-  if(id==='fungle')drawIslandCable(g);
   drawPremiumInteriorDetails(g,id);
   drawPremiumLandscapeDetails(g,id);
   drawPremiumMapLighting(g,id);
@@ -1404,13 +1432,20 @@ function drawCorridorRails(g,id){
 function drawIslandCable(g){
   const [a,b]=ISLAND_CABLE.map(([c,r])=>({x:(c+.5)*40,y:(r+.5)*40}));
   g.save();g.lineCap='round';
-  for(const [offset,width,color]of [[9,9,'#211c28a0'],[0,5,'#29313a'],[0,2,'#d5ceab']]){
-    g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(a.x+offset,a.y);g.quadraticCurveTo(a.x+17+offset,(a.y+b.y)/2,b.x+offset,b.y);g.stroke();
+  for(const [height,width,color] of [[0,5,'#29243766'],[-ISLAND_CABLE_HOOK,4,'#2c343c'],[-ISLAND_CABLE_HOOK,1.6,'#e8d7ac']]){
+    g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(a.x,a.y+height);
+    g.quadraticCurveTo((a.x+b.x)/2,(a.y+b.y)/2+height+2*ISLAND_CABLE_SAG,b.x,b.y+height);g.stroke();
   }
   for(const [i,p]of [a,b].entries()){
-    g.fillStyle='#423e40';g.strokeStyle='#c8ab78';g.lineWidth=2;g.beginPath();g.roundRect(p.x-21,p.y-13,42,26,6);g.fill();g.stroke();
-    g.fillStyle='#ffdf88';g.fillRect(p.x-13,p.y-5,5,10);g.fillRect(p.x+8,p.y-5,5,10);
-    g.textAlign='center';g.font='bold 10px sans-serif';g.strokeStyle='#332832';g.lineWidth=3;const label=i?'망루행':'온실행',y=p.y+(i?26:-21);g.strokeText(label,p.x,y);g.fillText(label,p.x,y);
+    g.fillStyle='#423e40';g.strokeStyle='#c8ab78';g.lineWidth=2;g.beginPath();g.roundRect(p.x-20,p.y-11,40,22,5);g.fill();g.stroke();
+    g.fillStyle='#b29c74';g.fillRect(p.x-5,p.y-ISLAND_CABLE_HOOK,10,26);
+    g.fillStyle='#eed9a2';g.fillRect(p.x-3,p.y-ISLAND_CABLE_HOOK+3,2,18);
+    g.fillStyle='#e4bf70';g.beginPath();g.arc(p.x,p.y-ISLAND_CABLE_HOOK,5,0,Math.PI*2);g.fill();
+    g.strokeStyle='#394247';g.lineWidth=1.4;g.stroke();
+    g.fillStyle='#e8c582';g.fillRect(p.x-15,p.y+5,5,3);g.fillRect(p.x+10,p.y+5,5,3);
+    g.textAlign='center';g.font='bold 11px sans-serif';g.strokeStyle='#332832';g.lineWidth=3;
+    const label=i?'망루행':'정글행';
+    const labelY=p.y+23;g.strokeText(label,p.x,labelY);g.fillText(label,p.x,labelY);
   }
   g.restore();
 }
@@ -1827,6 +1862,7 @@ function drawFungleRebuiltBackdropNative(g,rn){
   paintMapTaskHardware(g);
   paintMapRepairHardware(g);
   g.restore();
+  drawIslandCable(g);
   for(const[ch,c,r,bw,bh]of d.rooms){const x=(c+bw/2)*C,y=(r+bh)*C-15;g.font='bold 16px sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='#243644bb';g.strokeText(d.names[ch],x,y);g.fillStyle='#f0e9d6';g.fillText(d.names[ch],x,y)}
   // Coast highlights and sparse shell fragments clarify the uneven beach edge.
   g.strokeStyle='#d4ecd69c';g.lineWidth=2;g.beginPath();coast.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.stroke();
@@ -2106,8 +2142,8 @@ function finishIslandRides(n,interrupt=false){
   }
 }
 function islandRidePoint(ride,n){
-  const f=cl((n-ride.at)/ISLAND_RIDE_MS),sway=34*MAP_SCALE*f*(1-f);
-  return {x:ride.entry.x+(ride.exit.x-ride.entry.x)*f+sway,y:ride.entry.y+(ride.exit.y-ride.entry.y)*f};
+  const f=cl((n-ride.at)/ISLAND_RIDE_MS),sag=4*ISLAND_CABLE_SAG*MAP_SCALE*f*(1-f);
+  return {x:ride.entry.x+(ride.exit.x-ride.entry.x)*f,y:ride.entry.y+(ride.exit.y-ride.entry.y)*f+sag};
 }
 function receivePosition(p,d){
   const q=players[p];if(!q||q.mapRide||Date.now()<(q.mapRideIgnoreUntil||0)||!Number.isFinite(d.x)||!Number.isFinite(d.y))return;
@@ -4051,7 +4087,7 @@ function botInspectBody(q,b,all,n){
       fresh:n-(body.born||0)<(body.stand||0),with:seen.map(o=>botObservedIdentity(o).id).filter(Boolean)};
   }
   if(!isImp(q.r)&&!q.sus){
-    const nearby=seen.find(o=>near(o,body,120)),apparent=nearby&&botObservedIdentity(nearby);
+    const nearby=seen.find(o=>near(o,body,120)&&los(o.x,o.y,body.x,body.y)),apparent=nearby&&botObservedIdentity(nearby);
     if(apparent?.id){q.sus=apparent.id;q.suspicionEvidence={kind:'body',actorId:apparent.id,room:q.bodySight.room,at:n,round:roundId}}
   }
   if(b.reportAvoid?.key===key&&n<b.reportAvoid.until)return false;
@@ -4064,7 +4100,10 @@ function botInspectBody(q,b,all,n){
   }
   if(b.reportBody!==body){
     clearBotReport(q,b,n);b.reportBody=body;
-    b.reportAt=Math.max(n+450+Math.random()*300,botReportReadyAt);
+    const incident=q.chatIncident;
+    const sawKill=incident?.kind==='kill'&&incident.round===roundId&&incident.victimId===body.id&&Math.abs(incident.at-body.born)<=150;
+    const reaction=q.bodySight.fresh&&!sawKill?900:450;
+    b.reportAt=Math.max(n+reaction+Math.random()*300,botReportReadyAt);
     b.reportDistance=Math.hypot(q.x-body.x,q.y-body.y);b.reportProgressAt=n;
     b.reportFrom={room:q.lz||roomOf(q.x,q.y),task:q.cur,at:n};
   }
@@ -4188,11 +4227,15 @@ function botFalseAlibi(q){
   const history=(q.roomTrail||[]).filter(row=>Date.now()-row.end<=30000&&row.room!==kill.room&&row.room!=='복도').map(row=>row.room),known=[...new Set(ST_RAW.map(row=>row[3]))].filter(room=>room!==kill.room&&room!=='복도');
   const room=history.length?history[history.length-1]:known.length?pick(known):'다른 쪽 복도';q.fakeAlibi={key,room};return room;
 }
+function botCanExpectKillWitness(q,victim,other,n){
+  return other.id!==q.id&&other.id!==victim.id&&other.a&&!other.v&&!(other.iv>n)&&!isImp(other.r)&&
+    near(q,other,320)&&botPerceives(q,other.x,other.y,n)&&botPerceives(other,q.x,q.y,n)&&botPerceives(other,victim.x,victim.y,n);
+}
 function botKillHasWitness(q,victim,all,n=Date.now()){
-  return all.some(other=>other.id!==q.id&&other.id!==victim.id&&other.a&&!other.v&&!(other.iv>n)&&((near(q,other,320)&&botPerceives(other,q.x,q.y,n))||(near(victim,other,320)&&botPerceives(other,victim.x,victim.y,n))));
+  return all.some(other=>botCanExpectKillWitness(q,victim,other,n));
 }
 function botVisibleKillWitnesses(q,victim,all,n){
-  return all.filter(other=>other.id!==q.id&&other.id!==victim.id&&other.a&&!other.v&&!(other.iv>n)&&!isImp(other.r)&&near(q,other,320)&&botPerceives(q,other.x,other.y,n)&&botPerceives(other,q.x,q.y,n)&&botPerceives(other,victim.x,victim.y,n));
+  return all.filter(other=>botCanExpectKillWitness(q,victim,other,n));
 }
 function botMayRiskKill(q,b,victim,all,n){
   if(gameMode!=='classic'||n<(b.riskCheckAt||0)||n-q.lk<kcd(q.r)+3500||!near(q,victim,kr(q.r)*.88))return false;
@@ -4459,7 +4502,7 @@ function botBallotAssessment(q,al){
   if(direct)return{target:evidence.actorId,score:8,confidence:'direct',reason:'kill',supporters:1};
   const persona=botPersona(q),scores=new Map(others.map(p=>[p.id,{target:p.id,score:0,reason:'none',sources:new Set(),hasEvidence:false}]));
   if(evidence?.round===roundId&&scores.has(evidence.actorId)){
-    const own=scores.get(evidence.actorId);if(evidence.kind==='body'||evidence.kind==='vent'){own.score+=evidence.kind==='body'?1.35:1.3;own.reason=evidence.kind;own.sources.add(q.id);own.hasEvidence=true}
+    const own=scores.get(evidence.actorId);if(evidence.kind==='body'||evidence.kind==='vent'){own.score+=evidence.kind==='body'?1.35:1.3;own.reason=evidence.kind;own.sources.add(q.id);own.hasEvidence=evidence.kind==='vent'}
   }else if(q.sus&&scores.has(q.sus)){const own=scores.get(q.sus);own.score+=.65;own.reason='suspicion';own.sources.add(q.id)}
   const trust=.56+persona.hearsay*.48;
   if(q.visualMemoryRound===roundId)for(const [id,sighting]of q.visualWitnesses){
@@ -4470,7 +4513,8 @@ function botBallotAssessment(q,al){
     if(claim.kind==='challenge')continue;
     const doubt=claim.weight>0&&botContrarySighting(q,claim);
     row.score+=claim.weight*trust*(doubt ? .4 : 1);
-    if(claim.weight>0&&['witness','claim','body','vent'].includes(claim.kind))row.hasEvidence=true;
+    // Body proximity can support a specific claim but can also come from innocent co-discovery.
+    if(claim.weight>0&&['witness','claim','vent'].includes(claim.kind))row.hasEvidence=true;
     if(claim.weight>0){row.sources.add(claim.from);if(claim.kind==='witness'||row.reason==='none')row.reason=claim.kind}
   }
   const ranked=[...scores.values()].filter(row=>row.hasEvidence).sort((a,b)=>b.score-a.score),best=ranked[0];if(!best||best.score<=0)return empty;
@@ -4649,9 +4693,9 @@ function botTick(){
     // 사보타주 복구
     if(!imp&&q.a&&!q.v&&!sab&&gameMode!=='hide'&&gameMode!=='training'&&n-(b.visibleBodyAt||0)>500&&(q.mt||0)<CFG.mtgs&&n>=emergencyReadyAt){
       if(emergencyClaim&&(emergencyClaim.until<n||!players[emergencyClaim.id]?.a))emergencyClaim=null;
-      const event=q.chatIncident,evidence=event&&event.round===roundId&&event.actorId!==q.id&&n-event.at<90000&&players[event.actorId]?.a&&['kill','vent'].includes(event.kind),suspect=q.sus&&q.sus!==q.id&&players[q.sus]?.a;
-      if((evidence||suspect)&&(!emergencyClaim||emergencyClaim.id===q.id)){
-        emergencyClaim={id:q.id,until:n+20000};q.meetingReason=evidence&&event.kind==='kill'?event.actor+' 처치 장면을 봤어':evidence?'벤트를 이용한 사람에게 직업과 동선을 물어보고 싶어':'의심되는 동선이 있어서 본 내용을 확인하고 싶어';
+      const event=q.chatIncident,evidence=event&&event.round===roundId&&event.actorId!==q.id&&n-event.at<90000&&players[event.actorId]?.a&&['kill','vent'].includes(event.kind);
+      if(evidence&&(!emergencyClaim||emergencyClaim.id===q.id)){
+        emergencyClaim={id:q.id,until:n+20000};q.meetingReason=event.kind==='kill'?event.actor+' 처치 장면을 봤어':'벤트를 이용한 사람에게 직업과 동선을 물어보고 싶어';
         const button=TABLES[0];if(button){if(nearTbl(q,80)){hMeet(q.id,{k:'call'});return}if(b.mode!=='emergency'||!b.path.length||b.tick%18===0){b.mode='emergency';b.want='';b.stn=null;q.cur=null;planBotPath(q,b,button)}followPath(q,b);return}
       }
     }
@@ -5195,7 +5239,7 @@ const nearTarget=(r,eligible=()=>true)=>{
   return Object.values(players).filter(q=>q.id!==selfId&&q.a&&!q.v&&eligible(q)&&near(m,q,r)&&los(m.x,m.y,q.x,q.y))
     .sort((a,b)=>Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b.x-m.x,b.y-m.y))[0];
 };
-const nearVictim=()=>nearTarget(CFG.kr,q=>!q.mapRide&&!myAllies.has(q.id));
+const nearVictim=()=>nearTarget(kr(myRole),q=>!q.mapRide&&!myAllies.has(q.id));
 // The outline uses the exact local kill target; it is never sent to other players.
 function localKillTarget(n=Date.now()){
   const m=me();if(!m||phase!=='play'||n<introEnd||(gameMode==='hide'&&n<hideStarts)||!m.a||m.v||!isImp(myRole)||n-lastKill<kcd(myRole))return null;
@@ -7187,7 +7231,13 @@ function draw(m,n,imp){
     ctx.save();ctx.globalAlpha=.86;ctx.drawImage(bg,ox,oy,WW*k,WH*k);ctx.restore();
     ctx.strokeStyle='#8b93b8';ctx.lineWidth=2;ctx.strokeRect(ox,oy,WW*k,WH*k);
     if(currentMap==='fungle'){
-      const [a,b]=ISLAND_CABLE.map(([c,r])=>cc(c,r));ctx.save();ctx.strokeStyle='#efd493';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(ox+a.x*k,oy+a.y*k);ctx.lineTo(ox+b.x*k,oy+b.y*k);ctx.stroke();ctx.restore();
+      const endpoints=ISLAND_CABLE.map(([c,r])=>cc(c,r)).map(p=>[ox+p.x*k,oy+p.y*k]);
+      ctx.save();ctx.strokeStyle='#efd493';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.beginPath();
+      ctx.moveTo(...endpoints[0]);ctx.lineTo(...endpoints[1]);ctx.stroke();ctx.setLineDash([]);
+      for(const p of endpoints){
+        ctx.beginPath();ctx.arc(...p,4,0,Math.PI*2);ctx.fillStyle='#efd493';ctx.fill();ctx.strokeStyle='#3b343b';ctx.stroke();
+      }
+      ctx.restore();
     }
     ctx.fillStyle='#facc15';currentTaskSteps().forEach(t=>{ctx.beginPath();ctx.arc(ox+t.x*k,oy+t.y*k,5,0,6.3);ctx.fill();ctx.strokeStyle='#fff2a8';ctx.lineWidth=1;ctx.stroke()});
     ctx.fillStyle='#ef4444';TABLES.forEach(t=>{ctx.beginPath();ctx.arc(ox+t.x*k,oy+t.y*k,5,0,6.3);ctx.fill()});

@@ -1,11 +1,11 @@
 {
   "date": "2026-11-29",
-  "change": "Expand Skeld Electrical from 36 to 61 floor tiles, route the west seismic repair in Polus, add a walkway at the Fungle tide-pool task, and make bots distinguish observed room transitions from direct kill testimony.",
-  "sha256": "1b10451a86629b1c41b599cc946a28882c5ee77f941c2d3d8c529ee9d5d88ab1",
+  "change": "Conceal the Electrical vent, synchronize kill range, require credible witnesses for imposter accusations, mount task controls on machinery and move the Fungle cable to the lookout–jungle shortcut.",
+  "sha256": "e9e12fea97887c94963defd04ad58dd8360ae1e7ae53829a0895699edcccf05d",
   "validation": [
-    "Checked 20 spawns and movement paths to tasks, vents and system panels across five maps",
-    "Verified the Electrical door and bank block the intended route and sightline",
-    "Verified real report ingress and guest-chat testimony, conflicting bot ballots and teammate pressure",
-    "Passed dialogue classification, bot cooperation and whole-module Canvas runtime checks"
+    "Verified all five maps and doorway line of sight",
+    "Tested approach and pointer inputs for 122 task stations",
+    "Tested both cable directions and map markers",
+    "Passed the complete runtime, gamepad, reports and human testimony tests"
   ]
 }
