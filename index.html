@@ -71,6 +71,12 @@
   .ib .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:#000b;pointer-events:none}
   .ib .nm{position:absolute;font-size:30px;font-weight:bold;text-shadow:0 0 5px #000;font-style:normal}
   .ib:disabled{opacity:.45}
+  body.sab-map-open #ibs{pointer-events:none}
+  body.sab-map-open #ibs .ib:not(#b-sab),body.sab-map-open #tl,body.sab-map-open #chat,body.sab-map-open #cfgbtn,body.sab-map-open #leave,body.sab-map-open #achBtn{visibility:hidden;pointer-events:none}
+  body.sab-map-open #b-sab{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:66px;height:44px;background:#243948;border:1px solid #8194a0;border-radius:9px;z-index:5;pointer-events:auto}
+  body.sab-map-open #b-sab .o,body.sab-map-open #b-sab svg,body.sab-map-open #b-sab .cd,body.sab-map-open #b-sab .nm{display:none}
+  body.sab-map-open #b-sab .in{inset:0;clip-path:none;background:transparent;box-shadow:none}
+  body.sab-map-open #b-sab .lb{position:static}
   #cfgbtn{display:none;position:fixed;top:8px;left:8px;z-index:4;background:#334155;padding:8px 14px}
   #cfg{display:none;position:fixed;top:52px;left:8px;width:min(310px,88vw);max-height:calc(100vh - 80px);overflow-y:auto;background:#141826f2;border:2px solid #3a4056;border-radius:12px;padding:10px;z-index:5;touch-action:manipulation}
   #cfg .r{margin-bottom:9px;font-size:13px}#cfg .r input{width:100%;padding:0}#cfg .r b{float:right;color:#facc15}
@@ -680,6 +686,7 @@ const cc=(c,r)=>({x:c*CELL+CELL/2,y:r*CELL+CELL/2});
 const cellCh=(c,r)=>r>=0&&r<SH&&c>=0&&c<SW?SHIP[r][c]:' ';
 const SPOTS=[],FLOORS=[];
 /* 우주선 하나 (인원과 상관없이 고정) — 칸 지도에서 벽/문/바닥을 만든다 */
+const MOUNTED_PANEL_SCALE=.64;
 function taskHardware(station, column, row) {
   const sizes = {
     wires:[34,33], nums:[37,28], fuel:[30,34], code:[34,25], card:[43,23],
@@ -776,11 +783,11 @@ function paintShipTaskFixture(g, station) {
   if (f.wall) {
     const [ax,ay]=f.wall;
     const across=Math.abs(ax)>Math.abs(ay);
-    line([[ax-(across?0:8),ay-(across?8:0)],[ax+(across?0:8),ay+(across?8:0)]],metal,9);
-    line([f.wall,[0,0]],'#283c45',9);
-    line([f.wall,[0,0]],'#a49a72',3);
-    box(-w-5,-h-4,2*w+10,2*h+8,'#465c5b',4);
-    for(const dx of [-w-2,w+2])disc(dx,0,1.35,'#c5c0a4');
+    line([[ax-(across?0:4),ay-(across?4:0)],[ax+(across?0:4),ay+(across?4:0)]],metal,4);
+    line([f.wall,[0,0]],'#314646',4.5);
+    line([f.wall,[0,0]],'#8c8063',1.35);
+    g.scale(MOUNTED_PANEL_SCALE,MOUNTED_PANEL_SCALE);
+    box(-w-2,-h-1,2*w+4,2*h+2,'#465c5b',3);
   }
   if (kind === 'scan' || kind === 'shields') {
     taskHardwarePath(g,f); g.fillStyle='#315451'; g.fill(); g.strokeStyle='#a6b5ae'; g.lineWidth=2; g.stroke();
@@ -1164,9 +1171,9 @@ function drawSkeldBackdropNative(g,rn,FLOORS){
     cable(run,'#465450',5.5);cable(run,ink,2);
   }
   const breaker=cc(...SKELD_LIGHT);
-  rr(breaker.x-16,breaker.y-19,32,33,'#4d6259','#304644',4);
-  g.fillStyle='#b4c18c';g.fillRect(breaker.x-9,breaker.y-12,18,5);
-  for(const dx of [-7,0,7]){g.fillStyle='#283b38';g.fillRect(breaker.x+dx-2,breaker.y,4,7)}
+  rr(breaker.x-12,breaker.y-13,24,24,'#4d6259','#304644',3);
+  g.fillStyle='#b4c18c';g.fillRect(breaker.x-6,breaker.y-7,12,3);
+  for(const dx of [-5,0,5]){g.fillStyle='#283b38';g.fillRect(breaker.x+dx-1,breaker.y+1,2,5)}
   // Four distinct annexes add useful destinations around the original circulation loop.
   desk(754,100,205,30);rr(666,86,49,25,'#c3c7b0','#53645d',3);
   g.strokeStyle='#5c746e';g.lineWidth=2;g.strokeRect(674,91,31,15);
@@ -3178,6 +3185,7 @@ function visualStationKind(st){
   return '';
 }
 function currentTaskSteps(){
+  if(isImp(myRole))return [];
   const steps=new Map();
   for(const t of tasks){
     const visual=CFG.visualTasks!==false&&visualStationKind(t);
@@ -3668,7 +3676,7 @@ function tickRulesClocks(n=Date.now()){
     if(q.v)q.sabReadyAt=Math.max(q.sabReadyAt||0,sabNext||0)+dt;
   }
   if(isHost&&me()&&isImp(myRole))lastKill=me().lk;
-  for(const q of Object.values(players))if(q.a&&isImp(q.r)&&n-(q.rulesSentAt||0)>=250){q.rulesSentAt=n;privateFx(q.id,{t:'cooldown-state',target:q.id,killRemaining:Math.max(0,kcd(q.r)-(n-q.lk)),sabRemaining:Math.max(0,Math.max(q.sabReadyAt||0,sabNext||0)-n)})}
+  for(const q of Object.values(players))if(isImp(q.r)&&n-(q.rulesSentAt||0)>=250){q.rulesSentAt=n;privateFx(q.id,{t:'cooldown-state',target:q.id,killRemaining:Math.max(0,kcd(q.r)-(n-q.lk)),sabRemaining:Math.max(0,Math.max(q.sabReadyAt||0,sabNext||0)-n)})}
   for(const g of Object.keys(doorLocks))if(doorLocks[g]<=n)delete doorLocks[g];
 }
 function setTaskBusy(on){
@@ -3702,10 +3710,13 @@ function sabTick(){
   if(sab.k==='reactor'){check('🔪 임포스터 승리! (원자로 멜트다운)');return}
   finishRulesSabotage(n);
 }
+function canUseSabotage(actor,n=Date.now(),role=actor?.r){
+  return !!actor&&phase==='play'&&gameMode!=='hide'&&n>=introEnd&&isImp(role)&&!actor.v&&!actor.mapRide;
+}
 function hSab(p,d){
-  const q=players[p],n=Date.now();if(gameMode==='hide'||n<introEnd||phase!=='play'||!q||!isImp(q.r)||!q.a||q.v||!SAB[d.k])return;
+  const q=players[p],n=Date.now();if(!canUseSabotage(q,n)||!Object.hasOwn(SAB,d?.k))return;
   if(d.k==='door'){
-    if(!(d.g>=1&&d.g<=4)||n<(doorNext[d.g]||0))return;doorLocks[d.g]=n+10000;doorNext[d.g]=n+20000;hFx({t:'doorClose',g:d.g});return;
+    if(!SPOTS.some(spot=>spot.k==='door'&&spot.g===d.g)||n<(doorNext[d.g]||0))return;doorLocks[d.g]=n+10000;doorNext[d.g]=n+20000;hFx({t:'doorClose',g:d.g});return;
   }
   if(sab||n<Math.max(sabNext,q.sabReadyAt||0))return;
   sab={k:d.k,g:d.g||0,end:n+SAB[d.k][1]*1000,a:false,b:false,rh:[null,null],h:[false,false],hold:0,done:[false,false],codes:[String(rnd(10000,99999)),String(rnd(10000,99999))],switches:Array.from({length:5},()=>Math.random()>.5)};
@@ -5151,10 +5162,11 @@ function botMeeting(al){
 /* ---------- 행동 (내 입력) ---------- */
 function fixT(){
   const m=me();if(!sabS||!m?.a||m.v||isImp(myRole))return null;
-  if(sabS.k==='light'&&near(m,LP,60))return{k:'light',mg:'lights',n:'전기 배전판 복구'};
-  if(sabS.k==='o2'){const panel=oxygenPanels().find(p=>!sabS.done?.[p.n]&&near(m,p,76));if(panel)return{k:'o2',mg:'code',n:'산소 공급 장치 '+(panel.n+1),index:panel.n,code:sabS.codes?.[panel.n]}}
-  if(sabS.k==='comm'&&SPOTS.some(s=>s.k==='comm'&&near(m,s,76)))return{k:'comm',mg:'frequency',n:'통신 주파수 복구'};
-  if(sabS.k==='reactor'){if(near(m,RA,60))return{k:'rh',n:0,hold:1};if(near(m,RB,60))return{k:'rh',n:1,hold:1}}
+  const closeTo=(point,radius)=>near(m,point,radius)&&los(m.x,m.y,point.x,point.y);
+  if(sabS.k==='light'&&closeTo(LP,60))return{k:'light',mg:'lights',n:'전기 배전판 복구'};
+  if(sabS.k==='o2'){const panel=oxygenPanels().find(p=>!sabS.done?.[p.n]&&closeTo(p,76));if(panel)return{k:'o2',mg:'code',n:'산소 공급 장치 '+(panel.n+1),index:panel.n,code:sabS.codes?.[panel.n]}}
+  if(sabS.k==='comm'&&SPOTS.some(s=>s.k==='comm'&&closeTo(s,76)))return{k:'comm',mg:'frequency',n:'통신 주파수 복구'};
+  if(sabS.k==='reactor'){if(closeTo(RA,60))return{k:'rh',n:0,hold:1};if(closeTo(RB,60))return{k:'rh',n:1,hold:1}}
   return null;
 }
 
@@ -5163,7 +5175,7 @@ function sendHold(on){const dd={k:'rh',n:holdN,on};if(isHost)hFix(selfId,dd);els
 function startHold(n){holdN=n;holdSent=Date.now();sendHold(1)}
 function stopHold(){if(holdN>=0){sendHold(0);holdN=-1}}
 function canReachTask(m,t) {
-  if (!m || !t || (!taskInView(t)&&!(CFG.visualTasks!==false&&visualStationKind(t))) || !taskReady(t) || !near(m,t,TASK_RANGE)) return false;
+  if (!m || !t || isImp(myRole) || (!taskInView(t)&&!(CFG.visualTasks!==false&&visualStationKind(t))) || !taskReady(t) || !near(m,t,TASK_RANGE)) return false;
   const location=t.hardware || t;
   return !m.a || los(m.x,m.y,location.x,location.y);
 }
@@ -5198,29 +5210,40 @@ function openEmergencyConsole(){
     if(isHost){hMeet(selfId,{k:'call'});if(phase==='meet')mtN++}else{mtN++;sMeet({k:'call'},hostId)}
   });
 }
-function use(targetIndex=null){
-  if(!Number.isInteger(targetIndex)&&islandCableEntry(me())>=0&&!mgOpen&&!deviceView){sendAb({k:'island-ride'});return}
-  if(gameMode==='hide'&&(isImp(myRole)||finalHideActive()))return;
-  if(phase==='wait'){useLobby();return}
-  if(deviceView)return;
-  const m=me();
-  if(!m || phase!=='play' || Date.now()<introEnd || m.v || m.mapRide || mgOpen) return;
-  if(!m.a && (isImp(myRole) || myRole==='jt')) return;
+function nearbyUseAction(m=me(),n=Date.now(),targetIndex=null){
+  if(!m||sabMapOpen||mapOpen||mgOpen||deviceView||lobbyPanel||trainingMenuOpen||kf||ej||reviveFx||endScene)return null;
+  if(phase==='wait'){
+    const object=lobbyObject(m);
+    return object?{kind:'lobby',label:object.label}:null;
+  }
+  if(phase!=='play'||n<introEnd||m.v||m.mapRide||!m.a&&!crewFaction(myRole))return null;
   const explicitTask=Number.isInteger(targetIndex);
-  if(explicitTask && !canReachTask(m,tasks[targetIndex])) return;
-  const ft=explicitTask?null:fixT();
-  if(ft){
+  if(!explicitTask&&islandCableEntry(m,n)>=0)return{kind:'cable',label:'짚라인'};
+  if(gameMode==='hide'&&(isImp(myRole)||finalHideActive(n)))return null;
+  if(explicitTask)return canReachTask(m,tasks[targetIndex])?{kind:'task',index:targetIndex,label:'작업'}:null;
+  const repair=fixT();
+  if(repair)return{kind:'repair',repair,label:repair.hold?'누르기':'복구'};
+  const index=nearbyTaskIndex(m);
+  if(index>=0)return{kind:'task',index,label:'작업'};
+  const device=m.a&&gameMode!=='hide'?nearInformationDevice(m):null;
+  if(device)return{kind:'device',device,label:INTEL_TITLES[device.type]||'정보 장치'};
+  return canOpenEmergencyConsole()?{kind:'meeting',label:'회의'}:null;
+}
+function use(targetIndex=null){
+  const m=me(),action=nearbyUseAction(m,Date.now(),targetIndex);
+  if(!action)return;
+  if(action.kind==='lobby'){useLobby();return}
+  if(action.kind==='cable'){sendAb({k:'island-ride'});return}
+  if(action.kind==='device'){openDevice(action.device);return}
+  if(action.kind==='meeting'){openEmergencyConsole();return}
+  if(action.kind==='repair'){
+    const ft=action.repair;
     if(ft.hold){startHold(ft.n);return}
     const fin=()=>{const dd={k:ft.k,n:ft.index,code:ft.code,switches:ft.k==='light'?[true,true,true,true,true]:undefined};if(isHost)hFix(selfId,dd);else sFix(dd,hostId);if(gameMode!=='training'){earnHearts(ft.k==='light'?14:ft.k==='o2'?12:8);note('💗 AI 보상 +'+(ft.k==='light'?14:ft.k==='o2'?12:8)+' · 사보타주 복구')}else note('사보타주 복구 연습 완료')};
     if(myRole==='eng'&&ft.k!=='light')fin();else openMG({k:ft.mg,n:ft.n,taskCode:ft.code,codeLabel:ft.k==='o2'?'OXYGEN ACCESS':undefined,lightSwitches:sabS?.switches},fin);
     return;
   }
-  const i=explicitTask?targetIndex:nearbyTaskIndex(m);
-  if(i<0){
-    const device=nearInformationDevice(m);if(m.a&&device){openDevice(device);return}
-    if(m.a&&nearTbl(m,70))openEmergencyConsole();
-    return;
-  }
+  const i=action.index;
   const real=!isImp(myRole)&&myRole!=='jt';
   if(real&&m.a&&tasks[i].k==='scan'&&CFG.visualTasks!==false&&occupiedScan(m,tasks[i])){note('스캔대 사용 중 · 끝나면 시작할 수 있어');return}
   openMG(tasks[i],()=>{tasks[i].d=true;if(real){const group=tasks[i].group,finished=group?tasks.filter(t=>t.group===group).every(t=>t.d):true;if(finished&&gameMode!=='training'){profile.stats.missions=(profile.stats.missions||0)+1;awardTask(tasks[i]);if(profile.stats.missions>=10)unlockAch('인턴');if(profile.stats.missions>=100)unlockAch('매니저');if(profile.stats.missions>=500)unlockAch('감독')}if(isHost)hTask(selfId,i);else sTask({i,round:roundId},hostId)}taskPanelSig='';if(!tasks.some(t=>taskInView(t)&&!t.d)&&tasks.some(t=>!t.d))taskFilter=taskFilter==='common'?'personal':'common'});
@@ -5340,13 +5363,15 @@ addEventListener('keydown',e=>{
   if(e.key==='Escape'&&lobbyPanel){closeLobbyPanel();return}
   if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT')return;
   if(mgOpen){if(e.key==='Escape'&&mgClose)mgClose(false);return}
-  const k=e.key.toLowerCase();keys[k]=true;
+  const k=e.key.toLowerCase();
+  if(sabMapOpen){if(k==='z'||k==='escape'){e.preventDefault();toggleSabotageMap()}return}
+  keys[k]=true;
   if(!lobby)return;
   if(k==='enter'){e.preventDefault();if(chatAllowed())$('ci').focus();return}
   if(k>='1'&&k<='4')say(QUICK[+k-1]);
   if(gr){
     if(k==='e')use();if(k==='q')kill();if(k==='r')report();if(k==='v')vent();if(k==='x')vnext();if(k==='f')ability();if(k==='g')ignite();if(k==='t'&&gameMode==='training')trainingMenuOpen=!trainingMenuOpen;
-    if(k==='z'&&isImp(myRole)){sabMapOpen=!sabMapOpen;mapOpen=false}
+    if(k==='z')toggleSabotageMap();
     if(k==='m'||k==='tab'){if(k==='tab')e.preventDefault();mapOpen=!mapOpen;}
   }
 });
@@ -5579,15 +5604,32 @@ const cv=$('c'),ctx=cv.getContext('2d');
 /* 터치/마우스 드래그 조이스틱 (화면 아무 데나 누르고 끌기) */
 let joy=null;
 const mapGeom=(cw,ch)=>{const k=Math.min((cw-60)/WW,(ch-160)/WH);return{k,ox:(cw-WW*k)/2,oy:(ch-WH*k)/2+10}};
+function setSabotageMap(open){
+  sabMapOpen=open;
+  document.body.classList.toggle('sab-map-open',open);
+  if(open){mapOpen=false;releaseControls()}
+}
+function toggleSabotageMap(){
+  if(sabMapOpen)setSabotageMap(false);
+  else if(canUseSabotage(me(),Date.now(),myRole)&&!mgOpen&&!deviceView&&!trainingMenuOpen&&!kf&&!ej&&!reviveFx)setSabotageMap(true);
+}
 function sabTap(px,py){
+  if(!canUseSabotage(me(),Date.now(),myRole)){setSabotageMap(false);return}
+  const rect=cv.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  px=(px-rect.left)*cv.width/rect.width;py=(py-rect.top)*cv.height/rect.height;
   const G=mapGeom(cv.width,cv.height),sb=effectiveSabState();
-  const sp1=SPOTS.find(q=>Math.hypot(G.ox+q.x*G.k-px,G.oy+q.y*G.k-py)<30);
-  if(!sp1){sabMapOpen=false;return}
+  let sp1=null,nearest=30;
+  for(const point of SPOTS){
+    const distance=Math.hypot(G.ox+point.x*G.k-px,G.oy+point.y*G.k-py);
+    if(distance<nearest){nearest=distance;sp1=point}
+  }
+  if(!sp1){setSabotageMap(false);return}
   const doorCD=sb.dc?.find(d=>d.g===sp1.g)?.r||0;
   if(sp1.k==='door'?doorCD>0:sb.k||sb.c>0){note(sp1.k==='door'?'문 쿨타임 '+doorCD+'초':sb.k?'이미 사보타주가 진행 중이야':'쿨타임 '+sb.c+'초');return}
   const dd={k:sp1.k,g:sp1.g};
   if(isHost)hSab(selfId,dd);else sSab(dd,hostId);
-  sabMapOpen=false;
+  setSabotageMap(false);
 }
 cv.addEventListener('pointerdown',e=>{
   if(tryVentArrow(e))return;
@@ -5643,7 +5685,7 @@ mkIB('b-rep','report','신고','#d97706',()=>report());
 mkIB('b-kill','kill','킬','#b91c1c',()=>kill());
 mkIB('b-vent','vent','벤트','#6b21a8',()=>vent());
 mkIB('b-vnext','vnext','이동','#7e22ce',()=>vnext());
-mkIB('b-sab','sab','사보타주','#9f1239',()=>{sabMapOpen=!sabMapOpen;mapOpen=false});
+mkIB('b-sab','sab','사보타주','#9f1239',toggleSabotageMap);
 mkIB('b-abil','shoot','능력','#444',()=>ability());
 mkIB('b-ignite','oil','점화','#c2410c',()=>ignite());
 mkIB('b-training','map','훈련 설정','#0369a1',()=>{trainingMenuOpen=!trainingMenuOpen});
@@ -5693,8 +5735,8 @@ $('cfgbtn').onclick=()=>{if(isHost&&phase==='wait'){const c=$('cfg');c.style.dis
 const ABK={det:['track','수첩 · 심문','#b29462','interrogate'],qb:['oil','알 심기','#d09a22','egg'],md:['revive','소생','#10b981','revive'],cl:['clean','청소','#64748b','clean'],py:['oil','기름 묻히기','#ea580c','oil'],ph:['cloak','투명화','#6b21a8','cloak'],ss:['morph','변신','#7c3aed','morph'],sf:['shoot','사격','#b45309','x'],tr:['track','추적','#0369a1','track'],ga:['shield','보호막','#0d9488','shield'],sci:['vitals','생체','#15803d','vit']};
 function setIB(id,o){
   const b=$(id);if(!b)return;
-  b.style.display=o.show?'flex':'none';if(!o.show)return;
-  b.disabled=!o.en;
+  b.style.display=o.show?'flex':'none';
+  b.disabled=!o.show||!o.en;if(!o.show)return;
   const cd=o.cd||0;
   b.querySelector('.cd').style.height=cd>0?Math.min(100,cd/(o.tot||1)*100)+'%':'0';
   b.querySelector('.nm').textContent=cd>0?Math.ceil(cd/1000):'';
@@ -6645,10 +6687,13 @@ function pollGamepad(){
     if(tap(0)){const target=ix<0?items[0]:document.activeElement;if(target){target.focus();if(target.onpointerdown){padHoldTarget=target;target.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:77,pointerType:'mouse'}))}else target.click()}}
     if(!pressed(0)&&padPrev[0]&&padHoldTarget){const target=padHoldTarget;target.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:77,pointerType:'mouse'}));padHoldTarget=null;target.click()}
     if(tap(1)){if(panel.id==='padConfig')closePadSettings();else if(panel.id==='accountOptions')closeAccountOptions();else if(panel.id==='shopPanel')$('shopClose').click();else if(panel.id==='trainingTools')trainingMenuOpen=false;else if(deviceView)closeDevice();else if(lobbyPanel)closeLobbyPanel();else if(panel.id==='mg'&&mgClose)mgClose(false);else if(panel.id==='pick'||panel.id==='vit')panel.style.display='none';else if(panel.id==='achPanel')$('achClose').click();else if(panel.id==='cfg')panel.style.display='none';else judgeMode=false}
+  }else if(sabMapOpen){
+    padMove={x:0,y:0};
+    if(tap(1)||tap(6))toggleSabotageMap();
   }else{
     let x=axis(0),y=axis(1);if(pressed(14))x=-1;if(pressed(15))x=1;if(pressed(12))y=-1;if(pressed(13))y=1;padMove={x,y};
     if(tap(0)){if(me()?.v)travelVentDirection(x,y);else use()}if(tap(1))kill();if(tap(2)){if(me()?.v)vnext();else report()}if(tap(3))mapOpen=!mapOpen;
-    if(tap(4))vent();if(tap(5))ability();if(tap(7)&&myRole==='py')ignite();if(tap(8)&&gameMode==='training')trainingMenuOpen=!trainingMenuOpen;if(tap(6)&&isImp(myRole)){sabMapOpen=!sabMapOpen;mapOpen=false}
+    if(tap(4))vent();if(tap(5))ability();if(tap(7)&&myRole==='py')ignite();if(tap(8)&&gameMode==='training')trainingMenuOpen=!trainingMenuOpen;if(tap(6))toggleSabotageMap();
     if(tap(9))openEmergencyConsole();
   }
   padPrev=Array.from({length:16},(_,i)=>pressed(i));
@@ -6810,7 +6855,7 @@ function drawCanonicalVitals(g,w,h,rows,n){
 }
 
 const informationDevices=()=>currentMap==='skeld'?(SKELD_MAP.devices||[]).map(d=>({...d,x:d.x*MAP_SCALE,y:d.y*MAP_SCALE})):currentMap==='mira'?[{type:'doorlog',room:'통신실',...cc(35,27)}]:currentMap==='polus'?[{type:'vitals',room:'사무실',...cc(39,25)}]:[];
-const nearInformationDevice=q=>q&&informationDevices().find(d=>near(q,d,92));
+const nearInformationDevice=q=>q&&informationDevices().find(d=>near(q,d,92)&&los(q.x,q.y,d.x,d.y));
 function openDevice(device){
   if(gameMode==='hide'||phase!=='play'||!me()?.a||me().v||mgOpen||!near(me(),device,92))return;
   deviceView={...device,nextRequestAt:Date.now()+300};deviceIntel=null;joy=null;keys={};me().watching=device.type;if(!isHost&&sDevice)sDevice({open:true,type:device.type},hostId);
@@ -6849,14 +6894,14 @@ function drawInformationMarkers(g,n,seen,m){if(gameMode==='hide')return;
 function renderTaskPanel(){
   const root=$('tl'),show=phase==='play'&&!finalHideActive()&&tasks.length&&sabS?.k!=='comm';root.style.display=show?'block':'none';if(!show)return;
   const all=taskRows(),rows=all.filter(g=>g.scope===taskFilter),sig=JSON.stringify([taskFilter,taskPanelClosed,isImp(myRole),all.map(g=>[g.key,g.finished,g.done])]);if(sig===taskPanelSig)return;taskPanelSig=sig;root.textContent='';
-  const head=document.createElement('div');head.className='task-panel-head';const title=document.createElement('b');title.textContent=(isImp(myRole)?'가짜 임무':'내 임무')+' '+all.filter(g=>g.done).length+'/'+all.length;
+  const fake=isImp(myRole),head=document.createElement('div');head.className='task-panel-head';const title=document.createElement('b');title.textContent=fake?'가짜 임무':'내 임무 '+all.filter(g=>g.done).length+'/'+all.length;
   const toggle=document.createElement('button');toggle.type='button';toggle.textContent=taskPanelClosed?'펼치기':'접기';toggle.setAttribute('aria-expanded',String(!taskPanelClosed));toggle.onclick=()=>{taskPanelClosed=!taskPanelClosed;taskPanelSig='';renderTaskPanel()};head.append(title,toggle);root.append(head);
   const tabs=document.createElement('div');tabs.className='task-tabs';tabs.setAttribute('role','tablist');
-  for(const [scope,label]of[['common','공통'],['personal','개인']]){const list=all.filter(g=>g.scope===scope),b=document.createElement('button');b.type='button';b.className=scope===taskFilter?'on':'';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(scope===taskFilter));b.textContent=label+' '+list.filter(g=>g.done).length+'/'+list.length;b.onclick=()=>{taskFilter=scope;taskPanelSig='';renderTaskPanel()};tabs.append(b)}root.append(tabs);if(taskPanelClosed)return;
+  for(const [scope,label]of[['common','공통'],['personal','개인']]){const list=all.filter(g=>g.scope===scope),b=document.createElement('button');b.type='button';b.className=scope===taskFilter?'on':'';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(scope===taskFilter));b.textContent=fake?label:label+' '+list.filter(g=>g.done).length+'/'+list.length;b.onclick=()=>{taskFilter=scope;taskPanelSig='';renderTaskPanel()};tabs.append(b)}root.append(tabs);if(taskPanelClosed)return;
   const list=document.createElement('div');list.className='task-rows';
   if(!rows.length){const empty=document.createElement('p');empty.className='task-empty';empty.textContent=taskFilter==='common'?'이번 판에는 공통 임무가 없어':'개인 임무가 없어';list.append(empty)}
   rows.forEach(g=>{const row=document.createElement('div');row.className='task-row'+(g.done?' done':'');const name=document.createElement('strong'),detail=document.createElement('span');name.textContent=(g.done?'✓ ':'• ')+g.title;const t=g.current?.t;detail.textContent=g.done?'완료':(t?.rn||t?.n?.match(/\((.*?)\)/)?.[1]||'작업 장비')+(g.items.length>1?' · '+g.finished+'/'+g.items.length+'단계':'');row.append(name,detail);list.append(row)});root.append(list);
-  const hint=document.createElement('small');hint.textContent='선택한 탭의 현재 단계만 노랗게 표시';root.append(hint);
+  if(!fake){const hint=document.createElement('small');hint.textContent='선택한 탭의 현재 단계만 노랗게 표시';root.append(hint)}
 }
 function frameBody(){
   if(!isHost)finishIslandRides(Date.now());
@@ -6879,7 +6924,7 @@ function frameBody(){
     if((phase!=='play'||kf||ej||reviveFx)&&mgOpen&&mgClose)mgClose(false);
     if(holdN>=0){if(!(sabS&&sabS.k==='reactor')||!near(m,holdN?RB:RA,80)||mgOpen||!m.a)stopHold();else if(n-holdSent>200){holdSent=n;sendHold(1)}}
     if(m.v&&myRole==='eng'&&n-m.vt>EVT)doVent({s:0,i:m.vi});
-    if(phase!=='meet'&&!m.v&&!m.mapRide&&!ventActorAnimating(m,n)&&!mgOpen&&!deviceView&&!lobbyPanel&&!endScene&&!reviveFx&&(!kf&&!ej)&&n>=introEnd&&(phase!=='wait'||n>=(m.seatUntil||0))&&!(gameMode==='hide'&&imp&&n<hideStarts)){ 
+    if(phase!=='meet'&&!m.v&&!m.mapRide&&!ventActorAnimating(m,n)&&!mgOpen&&!sabMapOpen&&!deviceView&&!lobbyPanel&&!endScene&&!reviveFx&&(!kf&&!ej)&&n>=introEnd&&(phase!=='wait'||n>=(m.seatUntil||0))&&!(gameMode==='hide'&&imp&&n<hideStarts)){ 
       let sx=moveInput==='mouse'?0:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),sy=moveInput==='mouse'?0:(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),pw=1;
       if(Math.hypot(padMove.x,padMove.y)>.16){sx=padMove.x;sy=padMove.y;pw=Math.min(1,Math.hypot(sx,sy))}let l=Math.hypot(sx,sy)||1;
       if(joy){const dx=joy.x-joy.ox,dy=joy.y-joy.oy,d=Math.hypot(dx,dy);if(d>8){sx=dx;sy=dy;l=d;pw=Math.min(1,d/50)}}
@@ -6891,9 +6936,8 @@ function frameBody(){
     }
     syncUploadedWalking(m,Math.hypot(m.x-walkStartX,m.y-walkStartY));
     /* UI */
-    const ni=nearbyTaskIndex(m),nt=ni<0?null:tasks[ni],ntb=canOpenEmergencyConsole(),ft=fixT(),ghostCanWork=!alive&&!imp&&myRole!=='jt',lobbyTarget=phase==='wait'?lobbyObject(m):null,information=gameMode!=='hide'&&alive?nearInformationDevice(m):null;
-    const cableReady=play&&!mgOpen&&!deviceView&&islandCableEntry(m,n)>=0;
-    setIB('b-use',{show:phase!=='meet',en:phase==='wait'?!!lobbyTarget&&!lobbyPanel:play&&!m.v&&!m.mapRide&&!mgOpen&&!deviceView&&!reviveFx&&n>=introEnd&&!!(cableReady||ft||(nt&&(!alive?ghostCanWork:true))||information||ntb),txt:phase==='wait'?(lobbyTarget?.label||'작업'):cableReady?'짚라인':ft?(ft.hold?'누르기':'복구'):!nt&&information?({admin:'관리 지도',cctv:'CCTV',doorlog:'도어로그',vitals:'바이탈'}[information.type]||'정보 장치'):!nt&&ntb?'회의':'작업'});
+    const useAction=nearbyUseAction(m,n);
+    setIB('b-use',{show:!!useAction,en:!!useAction,txt:useAction?.label});
     setIB('b-rep',{show:phase!=='wait'&&gameMode!=='hide',en:play&&alive&&!m.v&&!mgOpen&&!!reportableBody(m),txt:'신고'});
     const kc=kcd(myRole),kcv=Math.max(0,kc-(n-lastKill));
     setIB('b-kill',{show:play&&imp,en:play&&alive&&!m.v&&!(gameMode==='hide'&&n<hideStarts)&&kcv===0&&!!nearVictim(),cd:kcv,tot:kc,txt:'킬'});
@@ -6905,9 +6949,10 @@ function frameBody(){
     }else if(m.v)vtx='나가기';
     setIB('b-vent',{show:vOK,en:m.v||(VENTS.findIndex(v=>near(m,v,45))>=0&&vcv===0),cd:vcv,tot:vtot,txt:vtx});
     setIB('b-vnext',{show:vOK&&m.v,en:ventTravelChoices(m).length>0,txt:gameMode==='hide'?'이동 · '+(m.hideVents||0)+'회':'이동'});
-    const sOK=gameMode!=='hide'&&play&&alive&&imp,sb=effectiveSabState();
-    setIB('b-sab',{show:sOK,en:!m.v,cd:sb.k?0:sb.c*1000,tot:25000,txt:sb.k?'진행중':'사보타주'});
-    if(!sOK)sabMapOpen=false;
+    const sOK=canUseSabotage(m,n,myRole),sb=effectiveSabState();
+    if(sabMapOpen&&(!sOK||kf||ej||reviveFx))setSabotageMap(false);
+    document.body.classList.toggle('sab-map-open',sabMapOpen);
+    setIB('b-sab',{show:sOK,en:sOK,cd:sabMapOpen||sb.k?0:sb.c*1000,tot:25000,txt:sabMapOpen?'닫기':sb.k?'진행중':'사보타주'});
     const ak=ABK[myRole],acd=Math.max(0,(myRole==='qb'?(m.eggNext||0):abNext)-n);
     if(myRole==='inf'&&!alive){setAbil(['track','메시지','#7c3aed','x']);setIB('b-abil',{show:(phase==='play'||phase==='meet')&&!m.iu,en:true,txt:'메시지'});}
     else{setAbil(ak);setIB('b-abil',{show:(play||myRole==='det'&&phase==='meet')&&alive&&!!ak,en:(myRole==='det'||acd===0)&&!((myRole==='sf'||myRole==='ga'||myRole==='md')&&m.su<=0),cd:acd,tot:ak?(ABCD[ak[3]]||1000):1000,txt:myRole==='qb'&&m.eggTargets?.length?'부화 '+Math.ceil(Math.min(...m.eggTargets.map(t=>t.remaining))/1000)+'초':myRole==='py'&&m.oilProgress?'기름 '+Math.min(3,m.oilProgress.elapsed/1000).toFixed(1)+'/3초':ak?ak[1]+((myRole==='ga'||myRole==='sf'||myRole==='md')?' ×'+m.su:''):''});}
@@ -6939,7 +6984,8 @@ function frameBody(){
 function drawTaskHighlight(g,hardware,visual=false) {
   g.save();
   g.translate(hardware.x,hardware.y);
-  g.scale(MAP_SCALE,MAP_SCALE);
+  const scale=MAP_SCALE*(hardware.wall?MOUNTED_PANEL_SCALE:1);
+  g.scale(scale,scale);
   taskHardwarePath(g,hardware,1);
   g.strokeStyle=visual?'#a5f9c3':'#ffe45c';
   g.lineWidth=2.1;
@@ -7244,7 +7290,7 @@ function draw(m,n,imp){
     if(imp){ctx.fillStyle='#a855f7';VENTS.forEach(v=>ctx.fillRect(ox+v.x*k-3,oy+v.y*k-3,6,6))}
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ox+m.x*k,oy+m.y*k,5,0,6.3);ctx.fill();
   }
-  if(sabMapOpen&&phase==='play'&&imp&&m.a){
+  if(sabMapOpen&&canUseSabotage(m,n,myRole)){
     const G=mapGeom(cw,ch),sb=effectiveSabState(),can=!sb.k&&sb.c===0;
     ctx.fillStyle='rgba(0,0,0,.88)';ctx.fillRect(0,0,cw,ch);
     ctx.drawImage(bg,G.ox,G.oy,WW*G.k,WH*G.k);
