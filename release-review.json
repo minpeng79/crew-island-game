@@ -1,10 +1,10 @@
 {
-  "date": "2026-11-29",
-  "change": "Reduce the visible size of mounted panels and outlines while preserving their tap areas. Show the Use button for an available nearby interaction. Display fake tasks as a list and enable ghost impostor sabotage without action buttons covering map targets.",
-  "sha256": "76810cadd88e95a08b00c4ffc316f6cc33fd7d3d41e7fb04ba0b296fa2920d64",
+  "date": "2026-12-01",
+  "change": "Replayable update cinematic, local and online room selection, fixed room size, human-only host succession and removal, heart-only cosmetics",
+  "sha256": "1739fd3eedba402c7206d1e2f07de5dc6e04193eaef92f24988484afef186ead",
   "validation": [
-    "122 task station approaches, physical taps, compact outlines, safe nearby-use gating and fake-task UI passed",
-    "Ghost sabotage host/guest path, cooldown, corrected pointer scaling, overlay and mode checks passed",
-    "Full native Canvas runtime, route, dialogue and zipline checks passed"
+    "Replayed update cinematic and checked local mode creates no online room",
+    "Started a 12-player local room and tested online capacity, departure, kick, and human-only handoff in the room harness",
+    "Verified a heart-only pet purchase and ran the full runtime and ghost sabotage regression suite"
   ]
 }
