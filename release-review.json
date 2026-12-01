@@ -1,10 +1,10 @@
 {
-  "date": "2026-12-01",
-  "change": "Replayable update cinematic, local and online room selection, fixed room size, human-only host succession and removal, heart-only cosmetics",
-  "sha256": "1739fd3eedba402c7206d1e2f07de5dc6e04193eaef92f24988484afef186ead",
+  "date": "2026-12-02",
+  "change": "Separate lobby achievements and kick controls, show circular task exclamation markers and read-only impostor locations, restore solo starts, and improve cooperative reactor feedback and repair validation.",
+  "sha256": "c4a71ee46689fb05c34d3a99fe57333d55896f9d89c30c008a535b5e4c58e3d7",
   "validation": [
-    "Replayed update cinematic and checked local mode creates no online room",
-    "Started a 12-player local room and tested online capacity, departure, kick, and human-only handoff in the room harness",
-    "Verified a heart-only pet purchase and ran the full runtime and ghost sabotage regression suite"
+    "Chromium verified independent control hit targets on five screen sizes",
+    "Verified 122 station approaches, real and impostor task markers, stage visibility and interaction gates",
+    "Verified solo room start, online room state, reactor repair, round runtime and five maps"
   ]
 }

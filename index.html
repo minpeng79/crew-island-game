@@ -413,8 +413,6 @@
   <div id="ibs"></div>
   <button id="start">START</button><span id="startCount" aria-live="polite"></span><div id="waitColorWrap"><b>컴퓨터 · 색상 변경</b><div id="waitColors" class="colorPalette"></div><button id="waitColorClose" type="button">닫기</button></div>
   <div id="donationPanel" class="lobby-panel" style="display:none"><h3>💗 하트 모금함</h3><p id="donationTotal"></p><p id="donationBalance"></p><div class="row" id="donationPresets"></div><label>넣을 하트 <input id="donationAmount" type="range" min="1" max="250" value="10"><b id="donationValue">10</b></label><button id="donationGive" type="button">하트 넣기</button><button id="donationCollect" type="button">모인 하트 가져가기 · 호스트</button><p id="donationStatus" aria-live="polite"></p><button id="donationClose" type="button">닫기</button></div>
-  <button id="leave">나가기</button>
-  <details id="roomRoster" style="display:none;position:fixed;z-index:6;top:54px;right:12px;max-width:min(255px,42vw);background:#152631;border:1px solid #526d7d;border-radius:8px;padding:8px"><summary>참가자</summary><div id="rosterRows" style="max-height:45dvh;overflow:auto"></div></details>
   <div id="botp">🤖 AI <button id="bm">−</button><b id="bn">0</b><button id="bp">＋</button><small id="bmap"></small></div>
   <div id="pick"></div>
   <div id="vit"></div>
@@ -432,7 +430,36 @@
   <section id="trainingTools" style="display:none;position:fixed;top:108px;right:12px;z-index:35;background:#172a36f2;border:1px solid #708c9c;border-radius:9px;padding:10px;max-width:250px"><b>훈련장 · 자유 연습</b><label style="display:block">직업 <select id="trainingRole"></select></label><label style="display:block">맵 <select id="trainingMap"></select></label><button id="trainingReset">재시작 · 임무 초기화</button><button id="trainingCooldown">능력 쿨타임 초기화</button><button id="trainingGhost">유령 체험 / 부활</button><button id="trainingDummy">연습 상대 추가</button><small style="display:block;color:#cbd5e1">승패 없이 직업·임무를 연습해 · 하트 보상 없음</small></section><section id="devicePanel" style="display:none"><header><div><small>함선 정보 장치</small><h2 id="deviceTitle"></h2></div><button id="deviceClose" type="button">닫기 · Esc / B</button></header><canvas id="deviceCanvas"></canvas><p id="deviceHint"></p></section>
 </div>
 
-<button id="achBtn" type="button">🏆 도전 과제</button><section id="achPanel" aria-hidden="true"><header><div><small>도전 과제</small><h2>도전 과제 목록</h2></div><button id="achClose" type="button">닫기</button></header><input id="achSearch" type="search" placeholder="도전 과제 검색"><div id="achList"></div></section>
+<nav id="roomActions" aria-label="방과 도전 과제">
+  <button id="leave" type="button" hidden>나가기</button>
+  <button id="achBtn" type="button">🏆 도전 과제</button>
+  <details id="roomRoster" style="display:none"><summary>참가자</summary><div id="rosterRows"></div></details>
+</nav>
+<style id="room-control-layout">
+#roomActions{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+#roomActions>button,#roomRoster{pointer-events:auto}
+#roomActions #leave,#roomActions #achBtn{position:static;min-height:44px;font-size:13px;padding:7px 10px;white-space:nowrap}
+#roomActions #leave[hidden]{display:none}
+#roomRoster{box-sizing:border-box;width:min(255px,46vw);background:#152631;border:1px solid #526d7d;border-radius:8px;padding:5px 8px;font-size:13px}
+#roomRoster summary{cursor:pointer;min-height:36px;line-height:36px;touch-action:manipulation;white-space:nowrap}
+#rosterRows{max-height:max(44px,min(40dvh,calc(100dvh - 200px)));overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#rosterRows button{min-height:40px;flex:none;padding:4px 8px;font-size:12px}
+#rosterRows span{min-width:0;overflow-wrap:anywhere}
+body.sab-map-open #roomActions,body.device-open #roomActions,body.task-open #roomActions,body.meeting-open #roomActions{display:none}
+#botp{top:56px;bottom:auto;left:max(8px,env(safe-area-inset-left));right:auto;transform:none;flex-wrap:wrap;max-width:min(240px,46vw);box-sizing:border-box}
+#botp small{flex-basis:100%;white-space:normal}
+.ib{flex:none}
+#ibs{pointer-events:none}
+#ibs>.ib{pointer-events:auto}
+@media(max-width:740px){
+  #chat:not(.meeting){width:min(40vw,260px)}
+  #ibs{bottom:max(8px,env(safe-area-inset-bottom));right:max(8px,env(safe-area-inset-right));max-width:54vw}
+  #ibs>.ib{--s:clamp(52px,15vw,84px)}
+  #ibs>.ib .lb{font-size:clamp(9px,2.7vw,12px)}
+  #botp{padding:5px 7px;gap:5px}
+}
+</style>
+<section id="achPanel" aria-hidden="true"><header><div><small>도전 과제</small><h2>도전 과제 목록</h2></div><button id="achClose" type="button">닫기</button></header><input id="achSearch" type="search" placeholder="도전 과제 검색"><div id="achList"></div></section>
 <style>#achBtn{position:fixed;top:56px;right:8px;z-index:40;background:#253745;border:1px solid #79919f;border-radius:8px;padding:9px 15px;font-weight:700}#achPanel{display:none;position:fixed;inset:0;z-index:80;background:#0b141cf7;color:#e8eaf2;overflow:auto;padding:20px;box-sizing:border-box;touch-action:pan-y}#achPanel.open{display:block}#mg :focus-visible,#pick :focus-visible,#vit :focus-visible,#meet :focus-visible,#cfg :focus-visible,#achPanel :focus-visible{outline:3px solid #38bdf8;outline-offset:3px}#achPanel header{position:sticky;top:-20px;margin:-20px -20px 14px;padding:15px 20px;background:#172630f5;border-bottom:1px solid #536876;display:flex;justify-content:space-between;align-items:center}#achPanel header small{color:#94a3b8}#achPanel header h2{font-size:24px;margin:3px 0 0}#achPanel header button{background:#3a4056}#achSearch{display:block;width:min(760px,100%);box-sizing:border-box;margin:0 auto 12px}#achList{max-width:760px;margin:auto;display:grid;gap:8px}.ach{background:#172630;border:1px solid #536876;border-radius:8px;padding:12px 16px}.ach h3{margin:0 0 4px;color:#fde68a;font-size:16px}.ach p{margin:0;color:#d5d9e5;line-height:1.5}.ach small{color:#aeb8cb}.ach.locked{opacity:.48;filter:saturate(.35)}.ach.earned{opacity:1;border-color:#c9a74f;background:#22352f;box-shadow:inset 3px 0 #e5c564}.ach.earned .ach-state{color:#a5edaf}.ach .ach-state{display:block;margin-bottom:5px;font-size:12px;font-weight:700}.ach .ach-reward{display:block;margin-top:9px;color:#ffb8d1;font-size:13px}.ach.secret h3{letter-spacing:.14em}@media(max-width:600px){#achPanel{padding:14px}#achPanel header{top:-14px;margin:-14px -14px 12px;padding:12px 14px}}</style>
 <style>
 #lobbySetup{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#lobbySetup label{display:flex;align-items:center;gap:6px;color:#cbd8e0;font-weight:700}#lobbySetup select{background:#101f2a;color:#f3f7f9;border:1px solid #637b89;border-radius:7px;padding:9px}
@@ -3091,8 +3118,10 @@ function enterRoom(id){
   },66);
 
   $('lobbyUI').style.display='none';$('gameUI').style.display='block';
+  $('leave').hidden=false;
 }
 function leave(msg){
+  $('leave').hidden=true;
   $('roomRoster').style.display='none';$('roomRoster').open=false;
   cancelStartCountdown();resetMapIntel();
   stopAllUploadedSounds();
@@ -3340,12 +3369,11 @@ function visualStationKind(st){
   if(currentMap==='skeld'&&st.k==='trash'&&/창고/.test(st.rn||st.n||''))return 'trash';
   return '';
 }
-function currentTaskSteps(){
-  if(isImp(myRole))return [];
+function currentTaskSteps(allTabs=false){
   const steps=new Map();
   for(const t of tasks){
     const visual=CFG.visualTasks!==false&&visualStationKind(t);
-    if(!taskReady(t)||!visual&&!taskInView(t))continue;
+    if(!taskReady(t)||(!allTabs&&!visual&&!taskInView(t)))continue;
     const point=t.hardware||t,key=Math.round(point.x/14)+':'+Math.round(point.y/14),previous=steps.get(key);
     if(!previous||visual&&!visualStationKind(previous))steps.set(key,t);
   }
@@ -3813,6 +3841,12 @@ function oxygenPanels(){
   const other=informationDevices().find(d=>d.type==='admin')||STATIONS.find(s=>['code','card'].includes(s.k)&&Math.hypot(s.x-PA.x,s.y-PA.y)>150)||TABLES[0];
   return[{...PA,n:0},other?{x:other.x,y:other.y,n:1}:{x:RA.x,y:RA.y,n:1}];
 }
+function canReachRepair(actor,panel,radius){
+  return !!(actor?.a&&!actor.v&&!actor.mapRide&&!isImp(actor.r)&&panel&&near(actor,panel,radius)&&los(actor.x,actor.y,panel.x,panel.y));
+}
+function activeReactorHold(hold,panel,now){
+  return !!(hold&&now-hold.t<700&&canReachRepair(players[hold.id],panel,80));
+}
 function finishRulesSabotage(n=Date.now()){
   stopUploadedSound('alert');sab=null;sabNext=n+CFG.sabcd*1000;
   for(const q of Object.values(players))if(isImp(q.r))q.sabReadyAt=Math.max(q.sabReadyAt||0,sabNext);
@@ -3853,12 +3887,14 @@ function drawDoorCountdown(g,x,y,seconds){
 
 function sabObj(){
   if(phase!=='play')return 0;const n=Date.now();
-  return{k:sab?sab.k:'',g:sab?sab.g||0:0,r:sab?Math.max(0,Math.ceil((sab.end-n)/1000)):0,a:sab?!!sab.a:false,b:sab?!!sab.b:false,h:sab?.h||[false,false],done:sab?.done||[false,false],codes:sab?.codes,switches:sab?.switches,c:Math.max(0,Math.ceil((sabNext-n)/1000)),doors:Object.entries(doorLocks).filter(([,end])=>end>n).map(([g,end])=>({g:+g,r:(end-n)/1000})),dc:Object.entries(doorNext).filter(([,end])=>end>n).map(([g,end])=>({g:+g,r:Math.ceil((end-n)/1000)}))};
+  return{k:sab?sab.k:'',g:sab?sab.g||0:0,r:sab?Math.max(0,Math.ceil((sab.end-n)/1000)):0,a:sab?!!sab.a:false,b:sab?!!sab.b:false,h:sab?.h||[false,false],hold:sab?.k==='reactor'?sab.hold:0,done:sab?.done||[false,false],codes:sab?.codes,switches:sab?.switches,c:Math.max(0,Math.ceil((sabNext-n)/1000)),doors:Object.entries(doorLocks).filter(([,end])=>end>n).map(([g,end])=>({g:+g,r:(end-n)/1000})),dc:Object.entries(doorNext).filter(([,end])=>end>n).map(([g,end])=>({g:+g,r:Math.ceil((end-n)/1000)}))};
 }
 function sabTick(){
   if(phase!=='play'||!sab)return;const n=Date.now();
   if(sab.k==='reactor'){
-    const r0=sab.rh[0],r1=sab.rh[1],o0=!!(r0&&players[r0.id]?.a&&!players[r0.id]?.v&&n-r0.t<700),o1=!!(r1&&players[r1.id]?.a&&!players[r1.id]?.v&&n-r1.t<700);sab.h=[o0,o1];
+    const [r0,r1]=sab.rh,o0=activeReactorHold(r0,RA,n),o1=activeReactorHold(r1,RB,n);sab.h=[o0,o1];
+    if(!o0)sab.rh[0]=null;
+    if(!o1)sab.rh[1]=null;
     if(o0&&o1&&r0.id!==r1.id){sab.hold+=66;if(sab.hold>=1000){finishRulesSabotage(n);hFx({t:'res',msg:'✅ 원자로 안정화!'});return}}else sab.hold=0;
   }
   if(n<=sab.end)return;
@@ -3881,16 +3917,18 @@ function hSab(p,d){
   syncReactorAlert();hFx({t:'res',msg:SAB[d.k][0]});
 }
 function hFix(p,d){
-  const q=players[p],n=Date.now();if(phase!=='play'||!sab||!q||!q.a||q.v||isImp(q.r))return;
+  const q=players[p],n=Date.now();if(phase!=='play'||!sab||!d)return;
   if(d.k==='rh'){
-    if(sab.k!=='reactor'||(d.n!==0&&d.n!==1)||!near(q,d.n?RB:RA,90))return;
-    if(d.on)sab.rh[d.n]={id:p,t:n};else if(sab.rh[d.n]?.id===p)sab.rh[d.n]=null;return;
+    if(sab.k!=='reactor'||(d.n!==0&&d.n!==1))return;
+    if(!d.on){if(sab.rh[d.n]?.id===p)sab.rh[d.n]=null;return}
+    if(canReachRepair(q,d.n?RB:RA,80))sab.rh[d.n]={id:p,t:n};
+    return;
   }
-  if(d.k==='light'&&sab.k==='light'&&near(q,LP,85)&&Array.isArray(d.switches)&&d.switches.length===5&&d.switches.every(v=>v===true)){finishRulesSabotage(n);return}
+  if(d.k==='light'&&sab.k==='light'&&canReachRepair(q,LP,85)&&Array.isArray(d.switches)&&d.switches.length===5&&d.switches.every(v=>v===true)){finishRulesSabotage(n);return}
   if(d.k==='o2'&&sab.k==='o2'){
-    const i=d.n,panel=oxygenPanels()[i];if((i!==0&&i!==1)||!panel||!near(q,panel,95)||String(d.code)!==sab.codes[i])return;sab.done[i]=true;if(sab.done.every(Boolean))finishRulesSabotage(n);return;
+    const i=d.n,panel=oxygenPanels()[i];if((i!==0&&i!==1)||!canReachRepair(q,panel,95)||String(d.code)!==sab.codes[i])return;sab.done[i]=true;if(sab.done.every(Boolean))finishRulesSabotage(n);return;
   }
-  if(d.k==='comm'&&sab.k==='comm'&&SPOTS.some(s=>s.k==='comm'&&near(q,s,85)))finishRulesSabotage(n);
+  if(d.k==='comm'&&sab.k==='comm'&&SPOTS.some(s=>s.k==='comm'&&canReachRepair(q,s,85)))finishRulesSabotage(n);
 }
 
 function hostTick(){
@@ -4754,7 +4792,7 @@ function botVoteChoice(q,al){
 function assignBotRepairs(all,n){
   if(!sab||!['light','reactor','o2','comm'].includes(sab.k))return new Map();
   const panels=sab.k==='reactor'?[RA,RB].map((p,i)=>({...p,n:i})).filter(p=>{
-    const hold=sab.rh[p.n],actor=hold&&players[hold.id];return !actor?.a||actor.bot||n-hold.t>=700;
+    const hold=sab.rh[p.n];return !activeReactorHold(hold,p,n)||players[hold.id].bot;
   }):sab.k==='o2'?oxygenPanels().filter(p=>!sab.done[p.n]):[{...(sab.k==='light'?LP:SPOTS.find(p=>p.k==='comm')),n:0}].filter(p=>Number.isFinite(p.x));
   const valid=q=>q?.a&&q.bot&&!q.v&&!q.mapRide&&crewFaction(q.r)&&!q.bt?.reportBody;
   const signature=panels.map(p=>p.n).join(',');
@@ -4765,8 +4803,8 @@ function assignBotRepairs(all,n){
     const candidates=all.filter(valid).sort((a,b)=>Math.hypot(a.x-panel.x,a.y-panel.y)-Math.hypot(b.x-panel.x,b.y-panel.y)).slice(0,5);
     for(const q of candidates){
       const distance=Math.hypot(q.x-panel.x,q.y-panel.y);
-      const path=distance<60?[]:findPath(q.x,q.y,panel.x,panel.y);
-      if(!path.length&&distance>=60)continue;
+      const reached=canReachRepair(q,panel,60),path=reached?[]:findPath(q.x,q.y,panel.x,panel.y);
+      if(!path.length&&!reached)continue;
       const cost=(path.length?path.length*CELL:distance)-(previous?.assignments.get(q.id)?.n===panel.n?CELL*2:0);
       ranked.push({q,panel,cost});
     }
@@ -4786,7 +4824,7 @@ function tickBotRepair(q,b,panel,n){
     releaseBotStation(q,b,n);b.mode='fix';b.repairPanel=panel.n;b.repairIncident=sab;b.repairAt=n+420+botMotion(q,b).seed%750;b.repairArrivedAt=0;
   }
   if(n<b.repairAt)return true;
-  if(near(q,panel,60)){
+  if(canReachRepair(q,panel,60)){
     if(sab.k==='reactor')hFix(q.id,{k:'rh',n:panel.n,on:1});
     else{
       if(!b.repairArrivedAt)b.repairArrivedAt=n;
@@ -5318,7 +5356,7 @@ function botMeeting(al){
 /* ---------- 행동 (내 입력) ---------- */
 function fixT(){
   const m=me();if(!sabS||!m?.a||m.v||isImp(myRole))return null;
-  const closeTo=(point,radius)=>near(m,point,radius)&&los(m.x,m.y,point.x,point.y);
+  const closeTo=(point,radius)=>canReachRepair(m,point,radius);
   if(sabS.k==='light'&&closeTo(LP,60))return{k:'light',mg:'lights',n:'전기 배전판 복구'};
   if(sabS.k==='o2'){const panel=oxygenPanels().find(p=>!sabS.done?.[p.n]&&closeTo(p,76));if(panel)return{k:'o2',mg:'code',n:'산소 공급 장치 '+(panel.n+1),index:panel.n,code:sabS.codes?.[panel.n]}}
   if(sabS.k==='comm'&&SPOTS.some(s=>s.k==='comm'&&closeTo(s,76)))return{k:'comm',mg:'frequency',n:'통신 주파수 복구'};
@@ -7057,7 +7095,9 @@ function renderTaskPanel(){
   const list=document.createElement('div');list.className='task-rows';
   if(!rows.length){const empty=document.createElement('p');empty.className='task-empty';empty.textContent=taskFilter==='common'?'이번 판에는 공통 임무가 없어':'개인 임무가 없어';list.append(empty)}
   rows.forEach(g=>{const row=document.createElement('div');row.className='task-row'+(g.done?' done':'');const name=document.createElement('strong'),detail=document.createElement('span');name.textContent=(g.done?'✓ ':'• ')+g.title;const t=g.current?.t;detail.textContent=g.done?'완료':(t?.rn||t?.n?.match(/\((.*?)\)/)?.[1]||'작업 장비')+(g.items.length>1?' · '+g.finished+'/'+g.items.length+'단계':'');row.append(name,detail);list.append(row)});root.append(list);
-  if(!fake){const hint=document.createElement('small');hint.textContent='선택한 탭의 현재 단계만 노랗게 표시';root.append(hint)}
+  const hint=document.createElement('small');
+  hint.textContent=fake?'노란 느낌표로 가짜 임무 위치를 볼 수 있어.':'노란 느낌표는 지금 갈 수 있는 임무 위치야.';
+  root.append(hint);
 }
 function frameBody(){
   renderRoomRoster();
@@ -7079,7 +7119,7 @@ function frameBody(){
   if(gr&&me()){
     const m=me(),n=Date.now(),play=phase==='play',imp=isImp(myRole),alive=m.a,walkStartX=m.x,walkStartY=m.y;
     if((phase!=='play'||kf||ej||reviveFx)&&mgOpen&&mgClose)mgClose(false);
-    if(holdN>=0){if(!(sabS&&sabS.k==='reactor')||!near(m,holdN?RB:RA,80)||mgOpen||!m.a)stopHold();else if(n-holdSent>200){holdSent=n;sendHold(1)}}
+    if(holdN>=0){if(sabS?.k!=='reactor'||!canReachRepair(m,holdN?RB:RA,80)||mgOpen)stopHold();else if(n-holdSent>200){holdSent=n;sendHold(1)}}
     if(m.v&&myRole==='eng'&&n-m.vt>EVT)doVent({s:0,i:m.vi});
     if(phase!=='meet'&&!m.v&&!m.mapRide&&!ventActorAnimating(m,n)&&!mgOpen&&!sabMapOpen&&!deviceView&&!lobbyPanel&&!endScene&&!reviveFx&&(!kf&&!ej)&&n>=introEnd&&(phase!=='wait'||n>=(m.seatUntil||0))&&!(gameMode==='hide'&&imp&&n<hideStarts)){ 
       let sx=moveInput==='mouse'?0:(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),sy=moveInput==='mouse'?0:(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0),pw=1;
@@ -7123,7 +7163,6 @@ function frameBody(){
     $('cfgbtn').style.display='block';$('cfgbtn').textContent=isHost&&phase==='wait'?'⚙ 게임 설정':'🎮 조작 설정';
     if(!(isHost&&phase==='wait'))$('cfg').style.display='none';
     $('cfgv').style.display=!isHost&&phase==='wait'?'block':'none';
-    $('start').disabled=Object.keys(players).length<(gameMode==='training'?1:3);
     $('botp').style.display=isHost&&phase==='wait'?'flex':'none';if(phase!=='wait'&&lobbyPanel)closeLobbyPanel();if(lobbyPanel==='color'){renderColors('waitColors');renderColors('shopComputerColors')}refreshDonationPanel();
     $('bn').textContent=Object.values(players).filter(q=>q.bot).length;
     {const N=Object.keys(players).length;$('bmap').textContent=N+'/'+(gameMode==='training'?20:roomCapacity())+'명 · 공통 '+(CFG.common??1)+' · 개인 '+((CFG.short??2)+(CFG.long??1))+'개'}
@@ -7147,6 +7186,17 @@ function drawTaskHighlight(g,hardware,visual=false) {
   g.strokeStyle=visual?'#a5f9c3':'#ffe45c';
   g.lineWidth=2.1;
   g.stroke();
+  g.restore();
+}
+function drawTaskMarker(g,x,y,radius){
+  g.save();
+  g.lineWidth=2;
+  g.beginPath();g.arc(x,y,radius,0,Math.PI*2);
+  g.fillStyle='#282316';g.fill();
+  g.strokeStyle='#ffdf49';g.stroke();
+  g.fillStyle='#ffdf49';
+  g.fillRect(x-1.1,y-radius*.55,2.2,radius*.69);
+  g.beginPath();g.arc(x,y+radius*.40,1.3,0,Math.PI*2);g.fill();
   g.restore();
 }
 const CORPSE_FALL_MS=295,CORPSE_SETTLE_MS=180;
@@ -7338,12 +7388,25 @@ function draw(m,n,imp){
   const fp=(p,l)=>{ctx.fillStyle=`rgba(239,68,68,${.5+.4*Math.sin(n/150)})`;ctx.beginPath();ctx.arc(p.x,p.y,22,0,6.3);ctx.fill();ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.fillText(l,p.x,p.y+4)};
   if(sabS&&sabS.k==='light')fp(LP,'전등');
   if(sabS&&sabS.k==='o2')fp(PA,'산소');
-  if(sabS&&sabS.k==='reactor'){const hh=sabS.h||[0,0];fp(RA,hh[0]?'●':'누르기');fp(RB,hh[1]?'●':'누르기')}
+  if(sabS?.k==='reactor'){
+    const latched=sabS.h||[],progress=Math.min(1,(sabS.hold||0)/1000);
+    for(const [i,panel] of [RA,RB].entries()){
+      if(!seen(panel.x,panel.y))continue;
+      fp(panel,latched[i]?'유지 중':'누르기');
+      if(latched[i]){
+        ctx.strokeStyle='#91eee0';ctx.lineWidth=3;
+        ctx.beginPath();ctx.arc(panel.x,panel.y,25,-Math.PI/2,-Math.PI/2+Math.PI*2*(.18+.82*progress));ctx.stroke();
+      }
+    }
+  }
   VENTS.forEach((v,i)=>{drawVentBase(ctx,v.x,v.y,n,fxs.filter(f=>f.t==='v'&&Math.hypot(f.x-v.x,f.y-v.y)<8),m.a,localVentHighlight(v,i,n))});
-  if (!m.v && (m.a || (!imp && myRole!=='jt'))) {
+  if (!m.v && !m.mapRide && (m.a || myRole!=='jt')) {
     for (const task of currentTaskSteps()) {
       const hardware=task.hardware;
-      if(hardware&&seen(hardware.x,hardware.y))drawTaskHighlight(ctx,hardware,CFG.visualTasks!==false&&!!visualStationKind(task));
+      if(!hardware||!seen(hardware.x,hardware.y))continue;
+      if(!imp)drawTaskHighlight(ctx,hardware,CFG.visualTasks!==false&&!!visualStationKind(task));
+      const markerHeight=hardware.height*MAP_SCALE*(hardware.wall?MOUNTED_PANEL_SCALE:1)/2+15;
+      drawTaskMarker(ctx,hardware.x,hardware.y-markerHeight,10);
     }
   }
   // 시체
@@ -7442,10 +7505,28 @@ function draw(m,n,imp){
       }
       ctx.restore();
     }
-    ctx.fillStyle='#facc15';currentTaskSteps().forEach(t=>{ctx.beginPath();ctx.arc(ox+t.x*k,oy+t.y*k,5,0,6.3);ctx.fill();ctx.strokeStyle='#fff2a8';ctx.lineWidth=1;ctx.stroke()});
     ctx.fillStyle='#ef4444';TABLES.forEach(t=>{ctx.beginPath();ctx.arc(ox+t.x*k,oy+t.y*k,5,0,6.3);ctx.fill()});
     if(imp){ctx.fillStyle='#a855f7';VENTS.forEach(v=>ctx.fillRect(ox+v.x*k-3,oy+v.y*k-3,6,6))}
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ox+m.x*k,oy+m.y*k,5,0,6.3);ctx.fill();
+    const selfX=ox+m.x*k,selfY=oy+m.y*k;
+    const markers=[];
+    for(const task of currentTaskSteps(true)){
+      const {x,y}=task.hardware||task,px=ox+x*k,py=oy+y*k;
+      const neighbor=markers.find(p=>Math.hypot(p.x-px,p.y-py)<13);
+      if(neighbor){neighbor.count++;continue}
+      markers.push({x:px,y:py,count:1});
+    }
+    for(const marker of markers){
+      drawTaskMarker(ctx,marker.x,marker.y,7);
+      if(marker.count>1){
+        ctx.save();ctx.font='bold 10px sans-serif';ctx.textAlign='left';
+        ctx.lineWidth=2.5;ctx.strokeStyle='#252016';ctx.fillStyle='#ffdf49';
+        ctx.strokeText(String(marker.count),marker.x+8,marker.y+3);ctx.fillText(String(marker.count),marker.x+8,marker.y+3);ctx.restore();
+      }
+    }
+    ctx.fillStyle='#fff';ctx.beginPath();
+    const underMarker=markers.some(p=>Math.hypot(p.x-selfX,p.y-selfY)<10);
+    ctx.arc(selfX,selfY,underMarker?11:5,0,6.3);
+    if(underMarker){ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()}else ctx.fill();
   }
   if(sabMapOpen&&canUseSabotage(m,n,myRole)){
     const G=mapGeom(cw,ch),sb=effectiveSabState(),can=!sb.k&&sb.c===0;
