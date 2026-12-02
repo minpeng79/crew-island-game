@@ -1,10 +1,9 @@
 {
   "date": "2026-12-02",
-  "change": "Add five role introductions to the replayable update and a 17.5-second Studio Offbeat trailer from the lobby.",
-  "sha256": "fede8f8ee2f6b415f801a20c44e2aec1171e3bd17da60face2d2ce2144954869",
+  "change": "Presentation build with a one-click offline eight-player demonstration, prominent trailer entry, and a clearer update skip control.",
+  "sha256": "be93c94459dbdd18fc7da45eb928d9bba4e6fae7ead569196fbcd49e95bbf7da",
   "validation": [
-    "Checked update progress and role descriptions",
-    "Rendered trailer frames, verified close-up pixels, replay and focus restoration",
-    "Full room and gameplay runtime checks passed"
+    "Verified preset AI fill and return to normal settings",
+    "Verified cutscenes, room management, touch controls, task station interactions and full runtime"
   ]
 }

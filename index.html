@@ -367,7 +367,7 @@
   <div class="title-wordmark" aria-label="Crew Island">CREW ISLAND</div><p class="title-caption">우리 사이에 숨어 있는 누군가</p>
   <div class="row"><input id="nm" maxlength="24" placeholder="닉네임"><button id="go">플레이</button></div><div class="padHint">🎮 패드: 왼쪽 스틱 이동 · 남쪽(A/×) 작업 · 동쪽(B/○) 킬 · 서쪽(X/□) 신고 · 북쪽(Y/△) 맵 · LB 벤트 · RB 능력 <button id="padSetup" type="button">버튼 설정</button></div>
   <div class="title-account-actions"><button id="accountOpen" type="button">로그인 · 회원가입</button><button id="accountSkipIntro" type="button">스킵</button></div>
-  <button id="titleTraining" type="button">자유 연습</button><small class="title-version">함선 접속 대기 · CREW ISLAND</small>
+  <div class="title-play-tools"><button id="titleDemo" type="button">로컬 시연 바로 시작</button><button id="titleTraining" type="button">자유 연습</button></div><small class="title-version">CREW ISLAND · STUDIO OFFBEAT</small>
 </div>
 
 <section id="accountOptions" role="dialog" aria-modal="true" aria-labelledby="accountHeading" style="display:none">
@@ -378,14 +378,28 @@
 </section>
 <div id="lobbyUI">
   <h3 id="online">로비</h3>
+  <div class="lobby-showcase" aria-label="게임 시연과 트레일러">
+    <button id="lobbyDemo" type="button">로컬 시연 시작</button>
+    <button id="openTrailer" type="button">공식 트레일러 보기</button>
+    <small>로컬 시연은 인터넷 없이 AI와 8명 일반전을 시작해.</small>
+  </div>
   <div class="row"><label>연결 방식 <select id="roomScope"><option value="online">온라인</option><option value="local">로컬 · 혼자 + AI</option></select></label><label>방 정원 <select id="roomLimit" aria-label="방 정원"></select></label><button id="replayUpdate" type="button">업데이트 컷신 다시 보기</button></div>
   <div id="lobbySetup"><label>맵 <select id="mapSelect"><option value="skeld">The Skeld</option><option value="mira">MIRA HQ</option><option value="polus">Polus</option><option value="airship">Airship</option><option value="fungle">The Fungle</option></select></label><label>모드 <select id="modeSelect"><option value="classic">일반</option><option value="hide">술래잡기</option><option value="training">훈련장</option></select></label></div>
   <label style="display:block;color:#cbd5e1"><input id="lightGraphics" type="checkbox"> 가벼운 화면 · 30 FPS / 효과 줄이기</label><button id="shopOpen" type="button">💗 하트 상점 · 꾸미기</button>
   <div class="row"><input id="rn" maxlength="16" placeholder="방 이름"><button id="mk">방 만들기</button></div>
   <div id="trainingEntry" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px;border:1px solid #708c9c;border-radius:9px;background:#172a36"><label>연습할 직업 <select id="trainingEntryRole" aria-label="훈련 직업 선택"></select></label><button id="trainingStart" type="button">훈련장 바로 시작</button><small style="width:100%;color:#cbd5e1">위에서 선택한 맵으로 시작 · 직업·맵 자유 변경 · 하트 보상 없음</small></div>
   <div id="list"></div>
-  <button id="openTrailer" type="button">공식 트레일러 보기</button>
 </div>
+<style>
+  .title-play-tools,.lobby-showcase{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+  .title-play-tools #titleTraining{min-width:0;font-size:14px}
+  .title-play-tools button,.lobby-showcase button{min-height:44px}
+  #titleDemo,#lobbyDemo{background:#b3dfc9;color:#132d27;border:1px solid #d6f1e3;font-weight:800}
+  #titleDemo:hover,#lobbyDemo:hover{background:#d2f0df}
+  .lobby-showcase{padding:10px 12px;border:1px solid #577a79;border-radius:10px;background:#172932;max-width:calc(100% - 24px)}
+  .lobby-showcase small{width:100%;text-align:center;color:#c4d5da;font-size:12px}
+  #updateSceneClose{background:#b3dfc9;color:#132d27;font-weight:800}
+</style>
 <section id="trailerDialog" hidden role="dialog" aria-modal="true" aria-labelledby="trailerHeading">
   <div class="trailerFrame">
     <header><h2 id="trailerHeading">CREW ISLAND 공식 트레일러</h2><button id="closeTrailer" type="button">닫기</button></header>
@@ -561,7 +575,7 @@ body.sab-map-open #roomActions,body.device-open #roomActions,body.task-open #roo
 })();
 </script>
 <script type="module">
-if(!globalThis.selfId)globalThis.selfId=crypto.randomUUID();
+if(!globalThis.selfId)globalThis.selfId=globalThis.crypto?.randomUUID?.()||'local-host';
 let onlineModule=null,onlinePeerId=null;
 globalThis.crewBoot?.advance(1);
 
@@ -2862,13 +2876,14 @@ for(let n=3;n<=20;n++){const option=document.createElement('option');option.valu
 $('roomLimit').value=String(normalizeRoomLimit(localStorage.getItem('crewRoomLimit')));
 $('roomScope').value=localStorage.getItem('crewRoomScope')==='local'?'local':'online';
 $('roomScope').onchange=()=>{localStorage.setItem('crewRoomScope',$('roomScope').value);if($('roomScope').value==='online')enterLobby();else renderRooms()};
-$('titleTraining').onclick=()=>{$('go').click();$('trainingStart').click()};
-$('go').onclick=()=>{
+function enterRoomSelection(scope=$('roomScope').value){
   name=$('nm').value.normalize('NFC').trim().slice(0,24)||'익명';
   localStorage.setItem('amname',name);
   $('login').style.display='none';$('lobbyUI').style.display='flex';$('chat').style.display='block';
-  if($('roomScope').value==='local')renderRooms();else enterLobby();
-};
+  if(scope==='online')enterLobby();else renderRooms();
+}
+$('titleTraining').onclick=()=>{enterRoomSelection('local');$('trainingStart').click()};
+$('go').onclick=()=>enterRoomSelection();
 function openAccountOptions(){
   if(gr||$('login').style.display==='none')return;releaseControls();$('accountOptions').style.display='flex';$('accountSkip').focus();
 }
@@ -2920,16 +2935,32 @@ function renderRooms(){
     l.append(b);
   });
 }
-$('mk').onclick=()=>{
-  if(gr)return;
-  if($('roomScope').value==='online'&&$('modeSelect').value!=='training'&&!globalThis.joinRoom){enterLobby();return}
-  const rn=($('rn').value.trim()||name+'의 방').slice(0,16);
-  setMap($('mapSelect').value);gameMode=normalizeGameMode($('modeSelect').value);selectedMode=gameMode;$('modeSelect').value=gameMode;localStorage.setItem('amMode',gameMode);refreshCfgUI();
-  roomLimit=normalizeRoomLimit($('roomLimit').value);localStorage.setItem('crewRoomLimit',String(roomLimit));
-  roomScope=gameMode==='training'||$('roomScope').value==='local'?'local':'online';
+function createGameRoom({scope,mode,limit,map,roomTitle,persist}){
+  if(gr)return false;
+  const nextMode=normalizeGameMode(mode);
+  if(scope==='online'&&nextMode!=='training'&&!globalThis.joinRoom){enterLobby();return false}
+  const rn=(roomTitle||name+'의 방').slice(0,16),savedMap=localStorage.getItem('amMap');
+  gameMode=nextMode;
+  setMap(map);roomLimit=normalizeRoomLimit(limit);
+  roomScope=gameMode==='training'||scope==='local'?'local':'online';
+  if(persist){
+    selectedMode=gameMode;localStorage.setItem('amMode',gameMode);localStorage.setItem('crewRoomLimit',String(roomLimit));
+  }
+  refreshCfgUI();
   isHost=true;myRoom={id:Math.random().toString(36).slice(2,8),name:rn};hostId=selfId;roomName=rn;
   if(gameMode==='training')$('trainingMap').value=selectedMap;enterRoom(myRoom.id);announce();
-};
+  if(!persist)localStorage.setItem('amMap',savedMap||map);
+  return true;
+}
+$('mk').onclick=()=>createGameRoom({scope:$('roomScope').value,mode:$('modeSelect').value,limit:$('roomLimit').value,map:$('mapSelect').value,roomTitle:$('rn').value.trim(),persist:true});
+let demoPreviousCfg=null;
+function launchLocalDemo(){
+  if(gr)return;
+  enterRoomSelection('local');
+  demoPreviousCfg={...CFG};CFG=normalizeGameCfg({...CFG,...RECOMMENDED_CFG});
+  if(createGameRoom({scope:'local',mode:'classic',limit:8,map:'skeld',roomTitle:'로컬 시연',persist:false}))beginStartCountdown();
+}
+$('titleDemo').onclick=$('lobbyDemo').onclick=launchLocalDemo;
 
 /* ---------- 방(게임) ---------- */
 function roomNotice(message){note(message);addChat({nm:'시스템',c:'#facc15',t:message})}
@@ -3311,6 +3342,7 @@ function leave(msg){
   if(mgClose)mgClose(false);
   buildWorld(1,1);players={};tasks=[];bodies=[];stains=[];meet=null;meetS=null;sab=null;sabS=null;trk=null;phase='wait';over=null;
   $('gameUI').style.display='none';$('lobbyUI').style.display='flex';
+  if(demoPreviousCfg){CFG=demoPreviousCfg;demoPreviousCfg=null;refreshCfgUI()}
   if(msg)addChat({nm:'시스템',c:'#facc15',t:msg});
   renderRooms();
 }
