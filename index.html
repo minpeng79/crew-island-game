@@ -384,10 +384,30 @@
   <div class="row"><input id="rn" maxlength="16" placeholder="방 이름"><button id="mk">방 만들기</button></div>
   <div id="trainingEntry" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px;border:1px solid #708c9c;border-radius:9px;background:#172a36"><label>연습할 직업 <select id="trainingEntryRole" aria-label="훈련 직업 선택"></select></label><button id="trainingStart" type="button">훈련장 바로 시작</button><small style="width:100%;color:#cbd5e1">위에서 선택한 맵으로 시작 · 직업·맵 자유 변경 · 하트 보상 없음</small></div>
   <div id="list"></div>
+  <button id="openTrailer" type="button">공식 트레일러 보기</button>
 </div>
+<section id="trailerDialog" hidden role="dialog" aria-modal="true" aria-labelledby="trailerHeading">
+  <div class="trailerFrame">
+    <header><h2 id="trailerHeading">CREW ISLAND 공식 트레일러</h2><button id="closeTrailer" type="button">닫기</button></header>
+    <canvas id="trailerArt" width="960" height="480" aria-label="경보가 울리는 우주선에서 임포와 크루원이 마주치는 장면"></canvas>
+    <p id="trailerCaption" aria-live="polite"></p>
+    <footer><progress id="trailerProgress" max="17500" value="0" aria-label="트레일러 진행"></progress><button id="replayTrailer" type="button" disabled>다시 재생</button></footer>
+  </div>
+</section>
+<style>
+  #trailerDialog[hidden]{display:none}
+  #trailerDialog{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;overflow:auto;padding:12px;background:#050911f7;color:#f4f7f8}
+  .trailerFrame{width:min(960px,100%);min-width:0;border:1px solid #465763;background:#101c24;border-radius:12px;overflow:hidden}
+  .trailerFrame header,.trailerFrame footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px}
+  .trailerFrame h2{font-size:clamp(14px,3vw,22px);margin:0}
+  #trailerArt{display:block;width:100%;max-height:62dvh;object-fit:contain;background:#070b13}
+  #trailerCaption{min-height:2.6em;display:grid;place-items:center;text-align:center;margin:6px 12px;color:#dbe5ec;font-size:clamp(13px,2.5vw,17px)}
+  #trailerProgress{width:100%;flex:1;accent-color:#ea9d78}
+  .trailerFrame button{flex:none;min-height:42px}
+</style>
 <section id="updateScene" hidden role="dialog" aria-modal="true" aria-labelledby="updateSceneTitle">
   <canvas id="updateSceneArt" width="960" height="460" aria-hidden="true"></canvas>
-  <div class="updateSceneCopy"><small id="updateSceneStep"></small><h2 id="updateSceneTitle"></h2><p id="updateSceneCaption"></p><progress id="updateSceneProgress" max="3" value="0" aria-label="컷신 진행"></progress><button id="updateSceneClose" type="button">건너뛰기</button></div>
+  <div class="updateSceneCopy"><small id="updateSceneStep"></small><h2 id="updateSceneTitle"></h2><p id="updateSceneCaption"></p><dl id="updateSceneRoles" hidden></dl><progress id="updateSceneProgress" max="3" value="0" aria-label="컷신 진행"></progress><button id="updateSceneClose" type="button">건너뛰기</button></div>
 </section>
 <style>
   #updateScene[hidden]{display:none}
@@ -398,6 +418,13 @@
   .updateSceneCopy small{color:#ffb086;font-weight:800;letter-spacing:.14em}
   .updateSceneCopy h2{font-size:clamp(27px,7vw,78px);line-height:1.04;margin:16px 0}
   .updateSceneCopy p{font-size:clamp(14px,2vw,20px);max-width:34ch;line-height:1.55}
+  #updateSceneRoles{display:grid;gap:6px;max-width:540px;margin:12px 0;text-shadow:none}
+  #updateSceneRoles[hidden]{display:none}
+  #updateSceneRoles>div{padding:7px 11px;border-left:3px solid var(--role-color);border-radius:3px;background:#101d28ec}
+  #updateSceneRoles dt{color:var(--role-color);font-size:clamp(14px,2vw,18px);font-weight:850}
+  #updateSceneRoles dd{margin:2px 0 0;color:#e4eef3;font-size:clamp(12px,1.7vw,15px);line-height:1.38}
+  #updateScene.update-roles h2{font-size:clamp(25px,6vw,49px);margin:8px 0}
+  #updateScene.update-roles #updateSceneProgress{margin:12px 0}
   #updateSceneProgress{display:block;width:min(240px,68vw);accent-color:#ff9369;margin:20px 0}
   #updateSceneClose{min-height:44px}
 </style>
@@ -2957,6 +2984,130 @@ function renderRoomRoster(){
     list.append(row);
   });
 }
+const UPDATE_SCENE_RELEASE='2026-12-02';
+const TRAILER_BEATS=[
+  [0,'경보가 울린다. 전기실 안에는 두 사람.'],
+  [3500,'금속음과 함께 복도등이 꺼진다.'],
+  [4800,'임포가 고개를 숙이고 길게 숨을 내쉰다.'],
+  [8400,'맞은편 크루원이 모든 걸 보고 있었다.'],
+  [12500,'누가 먼저 움직일까?']
+];
+function trailerAudio(context){
+  const bus=context.createGain();bus.gain.value=.28;bus.connect(gameAudioOutput(context));
+  const start=context.currentTime+.04;
+  const tone=(offset,duration,hz,target,level,type='sine')=>{
+    const at=start+offset,gain=context.createGain(),osc=context.createOscillator();
+    osc.type=type;osc.frequency.setValueAtTime(hz,at);osc.frequency.exponentialRampToValueAtTime(target,at+duration);
+    gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(level,at+.04);gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+    osc.connect(gain);gain.connect(bus);osc.start(at);osc.stop(at+duration);
+  };
+  tone(0,3.65,49,45,.22);tone(.5,.75,187,144,.12);tone(2.1,.8,187,144,.12);
+  tone(3.55,.85,155,38,.38,'triangle');
+  const buffer=context.createBuffer(1,Math.round(context.sampleRate*1.55),context.sampleRate);
+  const samples=buffer.getChannelData(0);
+  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
+  const breath=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain(),at=start+4.86;
+  breath.buffer=buffer;filter.type='bandpass';filter.frequency.setValueAtTime(840,at);filter.frequency.exponentialRampToValueAtTime(320,at+1.5);
+  gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.32,at+.23);gain.gain.exponentialRampToValueAtTime(.0001,at+1.53);
+  breath.connect(filter);filter.connect(gain);gain.connect(bus);breath.start(at);
+  for(const t of [8.55,9.31,10.03,10.66,11.21,11.68])tone(t,.21,65,40,.32,'triangle');
+  tone(12.52,2.4,91,44,.28,'triangle');
+  return ()=>bus.disconnect();
+}
+function drawTrailerFrame(g,t,reduced){
+  const w=960,h=480,stage=TRAILER_BEATS.findLastIndex(([at])=>at<=t);
+  g.save();g.fillStyle='#070a11';g.fillRect(0,0,w,h);
+  function glow(x,y,r,color){
+    const light=g.createRadialGradient(x,y,0,x,y,r);
+    light.addColorStop(0,color);light.addColorStop(1,'#00000000');
+    g.fillStyle=light;g.fillRect(x-r,y-r,r*2,r*2);
+  }
+  function title(y,text,size,color){
+    g.textAlign='center';g.font='800 '+size+'px system-ui,sans-serif';g.fillStyle=color;g.fillText(text,w/2,y);
+  }
+  if(stage===4){
+    glow(490,237,364,'#233d56');
+    title(178,'STUDIO OFFBEAT',21,'#abc4d5');title(260,'CREW ISLAND',75,'#f4e9dc');title(323,'누가 먼저 움직일까?',30,'#f3a789');
+  }else if(stage===3){
+    const shake=reduced?0:Math.sin(t*.083)*3+Math.sin(t*.132)*1.2;
+    glow(615,225,440,'#1e5866');g.translate(shake,shake*.3);
+    g.fillStyle='#112630';g.strokeStyle='#2a6776';g.lineWidth=5;
+    g.beginPath();g.roundRect(234,46,690,419,140);g.fill();g.stroke();
+    const glass=g.createLinearGradient(0,100,0,390);glass.addColorStop(0,'#142f41');glass.addColorStop(1,'#061823');
+    g.fillStyle=glass;g.strokeStyle='#78a8b9';
+    g.beginPath();g.roundRect(272,105,618,274,100);g.fill();g.stroke();
+    const blink=!reduced&&Math.abs(t-11400)<105;
+    for(const x of [494,666]){
+      g.fillStyle=blink?'#7697a9':'#d7edf2';g.beginPath();g.ellipse(x,239,45,blink?4:34,-.09,0,Math.PI*2);g.fill();
+      if(!blink){
+        g.fillStyle='#0d1725';g.beginPath();g.ellipse(x-17+shake*1.45,243+shake*.4,12,17,0,Math.PI*2);g.fill();
+        g.fillStyle='#fff';g.beginPath();g.arc(x-20+shake*1.45,238+shake*.4,3,0,Math.PI*2);g.fill();
+      }
+    }
+    g.fillStyle='#99d5df31';g.beginPath();g.roundRect(319,136,235,9,4);g.fill();
+    glow(283,182,135,'#b0463855');
+  }else{
+    const blackout=stage===1&&t>=3760,alarm=reduced?.3:.34+.24*Math.sin(t/365);
+    const wall=g.createLinearGradient(0,62,0,415);wall.addColorStop(0,'#101c25');wall.addColorStop(.65,'#344650');wall.addColorStop(1,'#14232b');
+    g.fillStyle=wall;g.fillRect(0,50,w,354);g.fillStyle='#111c27';g.fillRect(0,349,w,h-349);
+    g.strokeStyle='#58717a55';g.lineWidth=2;
+    for(let x=-260;x<1350;x+=130){g.beginPath();g.moveTo(480+(x-480)*.41,349);g.lineTo(x,h);g.stroke()}
+    for(const y of [351,372,412,458]){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+    for(const x of [88,274,749,936]){g.fillStyle='#121c24';g.fillRect(x-8,58,16,300);g.fillStyle='#6f8f9b44';g.fillRect(x-6,62,2,290)}
+    g.fillStyle='#1a2934';g.strokeStyle='#476470';g.lineWidth=3;g.beginPath();g.roundRect(746,104,180,235,17);g.fill();g.stroke();
+    g.fillStyle='#702e32';g.fillRect(765,133,15,6);g.fillStyle='#3f8091';g.fillRect(903,132,11,5);
+    glow(474,180,360,'#4e8c9a68');
+    g.globalAlpha=alarm;glow(210,90,271,'#f65542');glow(713,89,235,'#ff5a39');g.globalAlpha=1;
+    if(blackout){g.fillStyle='#03070bed';g.fillRect(0,0,w,h)}
+    else if(stage<2){
+      const approach=reduced?0:Math.min(106,t*.023+(stage===1?(t-3500)*.33:0));
+      drawChar(g,330+approach,310,{c:'#aa3045',sc:4.15,fc:1,mv:!reduced,ph:t/100,t});
+      drawChar(g,546,309,{c:'#dfb45e',sc:4.05,fc:-1,t});
+    }else{
+      const breath=reduced?0:Math.sin(Math.PI*cl((t-4860)/1580));
+      g.save();g.globalAlpha=.46;drawChar(g,515,347,{c:'#a4794b',sc:3.35,rot:1.54,dead:true,noSh:true,t});g.restore();
+      drawChar(g,411,305+breath*5,{c:'#9c263d',sc:4.55,fc:1,rot:breath*.065,t});
+      for(let i=0;i<4;i++){
+        const f=cl((t-4860-i*100)/1280);
+        g.fillStyle='rgba(190,228,238,'+(Math.sin(f*Math.PI)*.14)+')';g.beginPath();
+        g.ellipse(477+39*f,258-12*f+i*3,6+20*f,3+7*f,0,0,Math.PI*2);g.fill();
+      }
+      drawChar(g,847,319,{c:'#5b9dab',sc:3.5,fc:-1,t});
+    }
+  }
+  g.fillStyle='#060911';g.fillRect(0,0,w,18);g.fillRect(0,h-18,w,18);g.restore();
+}
+function openGameTrailer(){
+  const dialog=$('trailerDialog');if(!dialog.hidden||!$('updateScene').hidden||gr)return;
+  const lobbyUI=$('lobbyUI'),chat=$('chat'),saved=[lobbyUI.inert,chat.inert],opener=document.activeElement;
+  const close=$('closeTrailer'),replay=$('replayTrailer'),caption=$('trailerCaption'),progress=$('trailerProgress');
+  const g=$('trailerArt').getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,duration=17500;
+  let frame=0,stopAudio=()=>{},startedAt=0,previousStage=-1;
+  function play(){
+    cancelAnimationFrame(frame);stopAudio();
+    try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume().catch(()=>{});stopAudio=trailerAudio(AC)}catch(_){stopAudio=()=>{}}
+    startedAt=Date.now();previousStage=-1;replay.disabled=true;draw();
+  }
+  function draw(){
+    const t=Math.max(0,Math.min(duration,Date.now()-startedAt)),stage=TRAILER_BEATS.findLastIndex(([at])=>at<=t);
+    if(stage!==previousStage){caption.textContent=TRAILER_BEATS[stage][1];previousStage=stage}
+    drawTrailerFrame(g,t,reduced);progress.value=t;
+    if(t<duration)frame=requestAnimationFrame(draw);
+    else{stopAudio();stopAudio=()=>{};replay.disabled=false}
+  }
+  function finish(){
+    cancelAnimationFrame(frame);stopAudio();dialog.hidden=true;
+    [lobbyUI.inert,chat.inert]=saved;document.removeEventListener('keydown',handleKey,true);
+    if(opener?.id)opener.focus();else $('openTrailer').focus();
+  }
+  function handleKey(event){
+    if(event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();finish()}
+    if(event.key==='Tab'){event.preventDefault();(document.activeElement===close&&!replay.disabled?replay:close).focus()}
+  }
+  dialog.hidden=false;lobbyUI.inert=chat.inert=true;close.onclick=finish;replay.onclick=play;
+  document.addEventListener('keydown',handleKey,true);close.focus();play();
+}
+$('openTrailer').onclick=openGameTrailer;
 function showUpdateScene(){
   const panel=$('updateScene');if(!panel.hidden||gr)return;
   const opener=document.activeElement,login=$('login'),lobbyUI=$('lobbyUI'),chat=$('chat'),saved=[login.inert,lobbyUI.inert,chat.inert],close=$('updateSceneClose');
@@ -2965,9 +3116,18 @@ function showUpdateScene(){
     {map:'skeld',cell:[21,25],title:'전기실의 사각지대',caption:'차단기 뒤에 숨은 벤트. 순간을 놓치면 복도에서는 아무것도 보이지 않아.',color:'#ef705b'},
     {map:'fungle',cell:[43,26],title:'망루에서 정글로',caption:'펑글 집라인을 타고 막힌 바위 지형을 한 번에 건너.',color:'#f0be76'},
     {map:'skeld',cell:[17,24],title:'유령도 사보타주를',caption:'임포의 마지막 수는 남아 있어. 전등을 끄고 팀원에게 기회를 만들어 줘.',color:'#d391a7'},
-    {map:'lobby',title:'출발 인원을 정해',caption:'온라인이나 로컬을 고르고, 정원을 정한 뒤 출발해.',color:'#94cdd6'}
+    {map:'lobby',title:'출발 인원을 정해',caption:'온라인이나 로컬을 고르고, 정원을 정한 뒤 출발해.',color:'#94cdd6'},
+    {map:'skeld',cell:[17,24],title:'크루원 직업',color:'#7edce3',duration:7400,roles:[
+      ['eng','시간 제한 안에서 벤트를 타고 방 사이를 이동해.'],
+      ['det','신고된 사건을 수첩에 담고, 가까운 플레이어에게 당시 위치를 물어봐.'],
+      ['ga','가까운 플레이어에게 25초 보호막을 씌울 수 있어. 한 판에 두 번 쓸 수 있어.']
+    ]},
+    {map:'fungle',cell:[43,26],title:'임포스터와 술래',color:'#ff9b9c',duration:6900,roles:[
+      ['ss','다른 플레이어의 모습으로 변신해서 동선을 속여.'],
+      ['qb','술래잡기 15명 이상에서 등장할 수 있어. 알을 심으면 15초 뒤 대상이 전염자가 돼.']
+    ]}
   ];
-  const canvas=$('updateSceneArt'),g=canvas.getContext('2d'),duration=reduced?3000:2600;
+  const canvas=$('updateSceneArt'),g=canvas.getContext('2d'),defaultDuration=reduced?3000:2600,roles=$('updateSceneRoles'),caption=$('updateSceneCaption');
   const wasMap=selectedMap,art=new Map();
   for(const {map} of scenes){
     if(map==='lobby'||art.has(map))continue;
@@ -2982,7 +3142,7 @@ function showUpdateScene(){
     panel.hidden=true;cancelAnimationFrame(raf);
     [login.inert,lobbyUI.inert,chat.inert]=saved;
     document.removeEventListener('keydown',handleKey,true);
-    localStorage.setItem('crewUpdateSeen','2026-12-01');
+    localStorage.setItem('crewUpdateSeen',UPDATE_SCENE_RELEASE);
     if(lobbyUI.style.display==='flex')$('replayUpdate').focus();else if(opener?.id)opener.focus();else $('nm').focus();
   }
   function handleKey(event){
@@ -2991,12 +3151,28 @@ function showUpdateScene(){
   }
   close.onclick=finish;document.addEventListener('keydown',handleKey,true);
   function draw(){
-    const elapsed=Date.now()-start,i=Math.floor(elapsed/duration);
+    const elapsed=Date.now()-start;
+    let i=0,within=elapsed;
+    for(;i<scenes.length;i++){
+      const duration=scenes[i].duration||defaultDuration;
+      if(within<duration)break;
+      within-=duration;
+    }
     if(i>=scenes.length){finish();return}
-    const scene=scenes[i],f=(elapsed%duration)/duration,source=art.get(scene.map);
+    const scene=scenes[i],f=within/(scene.duration||defaultDuration),source=art.get(scene.map);
     if(i!==last){
-      $('updateSceneStep').textContent='CREW ISLAND · 최근 업데이트 · '+(i+1)+' / '+scenes.length;
-      $('updateSceneTitle').textContent=scene.title;$('updateSceneCaption').textContent=scene.caption;last=i;
+      $('updateSceneStep').textContent='CREW ISLAND · '+(scene.roles?'직업 소개':'최근 업데이트')+' · '+(i+1)+' / '+scenes.length;
+      $('updateSceneTitle').textContent=scene.title;
+      caption.textContent=scene.caption||'';caption.hidden=!scene.caption;
+      panel.classList.toggle('update-roles',!!scene.roles);
+      roles.textContent='';roles.hidden=!scene.roles;
+      for(const [id,detail] of scene.roles||[]){
+        const row=document.createElement('div'),name=document.createElement('dt'),description=document.createElement('dd');
+        row.style.setProperty('--role-color',scene.color);
+        name.textContent=RN[id];description.textContent=detail;
+        row.append(name,description);roles.append(row);
+      }
+      last=i;
     }
     $('updateSceneProgress').value=i+f;
     g.fillStyle='#0b1520';g.fillRect(0,0,960,460);
@@ -3012,7 +3188,7 @@ function showUpdateScene(){
   draw();
 }
 $('replayUpdate').onclick=showUpdateScene;
-globalThis.crewShowFirstUpdate=()=>{if(localStorage.getItem('crewUpdateSeen')!=='2026-12-01')showUpdateScene()};
+globalThis.crewShowFirstUpdate=()=>{if(localStorage.getItem('crewUpdateSeen')!==UPDATE_SCENE_RELEASE)showUpdateScene()};
 function enterRoom(id){
   cancelStartCountdown();resetMapIntel();
   roomId=id;humanOrder=[hostId];removedPeers=new Set();kickedPeers=new Set();roomClosing=false;rosterSignature='';

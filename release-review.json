@@ -1,10 +1,10 @@
 {
   "date": "2026-12-02",
-  "change": "Separate lobby achievements and kick controls, show circular task exclamation markers and read-only impostor locations, restore solo starts, and improve cooperative reactor feedback and repair validation.",
-  "sha256": "c4a71ee46689fb05c34d3a99fe57333d55896f9d89c30c008a535b5e4c58e3d7",
+  "change": "Add five role introductions to the replayable update and a 17.5-second Studio Offbeat trailer from the lobby.",
+  "sha256": "552a7cadbf22e558e47b2be9a41e8c1dd680137a09074eaa8fd042cbf81b9dc6",
   "validation": [
-    "Chromium verified independent control hit targets on five screen sizes",
-    "Verified 122 station approaches, real and impostor task markers, stage visibility and interaction gates",
-    "Verified solo room start, online room state, reactor repair, round runtime and five maps"
+    "Checked update progress and role descriptions",
+    "Rendered trailer frames, verified close-up pixels, replay and focus restoration",
+    "Full room and gameplay runtime checks passed"
   ]
 }
