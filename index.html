@@ -3040,7 +3040,7 @@ function drawTrailerFrame(g,t,reduced){
     for(const x of [494,666]){
       g.fillStyle=blink?'#7697a9':'#d7edf2';g.beginPath();g.ellipse(x,239,45,blink?4:34,-.09,0,Math.PI*2);g.fill();
       if(!blink){
-        g.fillStyle='#0d1725';g.beginPath();g.ellipse(x-17+shake*1.45,243+shake*.4,12,17,0,Math.PI*2);g.fill();
+        g.fillStyle='#0d1725';g.beginPath();g.ellipse(x-17+shake*1.45,243+shake*.4,12,17,0,0,Math.PI*2);g.fill();
         g.fillStyle='#fff';g.beginPath();g.arc(x-20+shake*1.45,238+shake*.4,3,0,Math.PI*2);g.fill();
       }
     }
