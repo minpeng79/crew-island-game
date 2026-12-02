@@ -1,7 +1,7 @@
 {
   "date": "2026-12-02",
   "change": "Add five role introductions to the replayable update and a 17.5-second Studio Offbeat trailer from the lobby.",
-  "sha256": "978a8613157581a3441cf64b62108004f0ff6a78c18238d9c19b2543902d61c9",
+  "sha256": "fede8f8ee2f6b415f801a20c44e2aec1171e3bd17da60face2d2ce2144954869",
   "validation": [
     "Checked update progress and role descriptions",
     "Rendered trailer frames, verified close-up pixels, replay and focus restoration",
