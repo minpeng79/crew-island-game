@@ -1,9 +1,11 @@
 {
-  "date": "2026-12-02",
-  "change": "Presentation build with a one-click offline eight-player demonstration, prominent trailer entry, and a clearer update skip control.",
-  "sha256": "be93c94459dbdd18fc7da45eb928d9bba4e6fae7ead569196fbcd49e95bbf7da",
+  "date": "2026-12-30",
+  "change": "Start with the current players only. Set capacity with plus and minus, choose AI manually and cancel the countdown. Restore offline chat, voting and keyboard controls.",
+  "sha256": "b21b9d58a93dda595b86d0e48bbcd8b0b4c5aa88bc3e072b94ff25559b33fbea",
   "validation": [
-    "Verified preset AI fill and return to normal settings",
-    "Verified cutscenes, room management, touch controls, task station interactions and full runtime"
+    "Simulated human-only online match, manual local 5/12 start, join and leave, host handoff, hide and seek and solo training",
+    "Offline chat, meeting and ballot with no network lobby",
+    "Chromium keyboard, touch and control hit tests at five viewport sizes",
+    "Whole game runtime across five maps and three modes"
   ]
 }

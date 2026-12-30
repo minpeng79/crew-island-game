@@ -367,7 +367,7 @@
   <div class="title-wordmark" aria-label="Crew Island">CREW ISLAND</div><p class="title-caption">우리 사이에 숨어 있는 누군가</p>
   <div class="row"><input id="nm" maxlength="24" placeholder="닉네임"><button id="go">플레이</button></div><div class="padHint">🎮 패드: 왼쪽 스틱 이동 · 남쪽(A/×) 작업 · 동쪽(B/○) 킬 · 서쪽(X/□) 신고 · 북쪽(Y/△) 맵 · LB 벤트 · RB 능력 <button id="padSetup" type="button">버튼 설정</button></div>
   <div class="title-account-actions"><button id="accountOpen" type="button">로그인 · 회원가입</button><button id="accountSkipIntro" type="button">스킵</button></div>
-  <div class="title-play-tools"><button id="titleDemo" type="button">로컬 시연 바로 시작</button><button id="titleTraining" type="button">자유 연습</button></div><small class="title-version">CREW ISLAND · STUDIO OFFBEAT</small>
+  <div class="title-play-tools"><button id="titleDemo" type="button">로컬 대기실 열기</button><button id="titleTraining" type="button">자유 연습</button></div><small class="title-version">CREW ISLAND · STUDIO OFFBEAT</small>
 </div>
 
 <section id="accountOptions" role="dialog" aria-modal="true" aria-labelledby="accountHeading" style="display:none">
@@ -378,15 +378,25 @@
 </section>
 <div id="lobbyUI">
   <h3 id="online">로비</h3>
-  <div class="lobby-showcase" aria-label="게임 시연과 트레일러">
-    <button id="lobbyDemo" type="button">로컬 시연 시작</button>
-    <button id="openTrailer" type="button">공식 트레일러 보기</button>
-    <small>로컬 시연은 인터넷 없이 AI와 8명 일반전을 시작해.</small>
-  </div>
-  <div class="row"><label>연결 방식 <select id="roomScope"><option value="online">온라인</option><option value="local">로컬 · 혼자 + AI</option></select></label><label>방 정원 <select id="roomLimit" aria-label="방 정원"></select></label><button id="replayUpdate" type="button">업데이트 컷신 다시 보기</button></div>
+  <div class="row" id="roomSetup">
+    <label>연결 방식 <select id="roomScope"><option value="online">온라인</option><option value="local">로컬</option></select></label>
+    <div id="capacityPicker" role="group" aria-label="방 정원">
+      <span>방 정원</span><input type="hidden" id="roomLimit">
+      <button id="limitMinus" type="button" aria-label="방 정원 1명 줄이기">−</button>
+      <output id="capacityText" aria-live="polite">20명</output>
+      <button id="limitPlus" type="button" aria-label="방 정원 1명 늘리기">＋</button>
+    </div>
+    <small id="capacityHint"></small>
   <div id="lobbySetup"><label>맵 <select id="mapSelect"><option value="skeld">The Skeld</option><option value="mira">MIRA HQ</option><option value="polus">Polus</option><option value="airship">Airship</option><option value="fungle">The Fungle</option></select></label><label>모드 <select id="modeSelect"><option value="classic">일반</option><option value="hide">술래잡기</option><option value="training">훈련장</option></select></label></div>
-  <label style="display:block;color:#cbd5e1"><input id="lightGraphics" type="checkbox"> 가벼운 화면 · 30 FPS / 효과 줄이기</label><button id="shopOpen" type="button">💗 하트 상점 · 꾸미기</button>
-  <div class="row"><input id="rn" maxlength="16" placeholder="방 이름"><button id="mk">방 만들기</button></div>
+    <label class="lite-option"><input id="lightGraphics" type="checkbox"> 가벼운 화면 · 30 FPS / 효과 줄이기</label>
+    <div class="create-line"><input id="rn" maxlength="16" placeholder="방 이름 (선택)" aria-label="방 이름"><button id="mk">방 만들기</button></div>
+  </div>
+  <div class="lobby-showcase" aria-label="게임 시연과 트레일러">
+    <button id="lobbyDemo" type="button">로컬 시연 대기실</button>
+    <button id="openTrailer" type="button">공식 트레일러 보기</button>
+    <small>로컬 시연은 The Skeld 일반전이야. 대기실에서 ＋로 AI를 추가해.</small>
+  </div>
+  <div class="lobby-extras"><button id="shopOpen" type="button">💗 하트 상점 · 꾸미기</button><button id="replayUpdate" type="button">업데이트 컷신 다시 보기</button></div>
   <div id="trainingEntry" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px;border:1px solid #708c9c;border-radius:9px;background:#172a36"><label>연습할 직업 <select id="trainingEntryRole" aria-label="훈련 직업 선택"></select></label><button id="trainingStart" type="button">훈련장 바로 시작</button><small style="width:100%;color:#cbd5e1">위에서 선택한 맵으로 시작 · 직업·맵 자유 변경 · 하트 보상 없음</small></div>
   <div id="list"></div>
 </div>
@@ -398,6 +408,40 @@
   #titleDemo:hover,#lobbyDemo:hover{background:#d2f0df}
   .lobby-showcase{padding:10px 12px;border:1px solid #577a79;border-radius:10px;background:#172932;max-width:calc(100% - 24px)}
   .lobby-showcase small{width:100%;text-align:center;color:#c4d5da;font-size:12px}
+  #lobbyUI{padding-top:max(56px,6vh);gap:12px;touch-action:pan-y}
+  #lobbyUI>h3{margin:0 0 4px;text-align:center}
+  #lobbyUI>#roomSetup,#lobbyUI>.lobby-showcase,#lobbyUI>#trainingEntry,.lobby-extras{width:min(490px,100%);box-sizing:border-box;max-width:100%;flex:none}
+  #lobbyUI>#roomSetup{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px 18px;padding:18px}
+  #roomSetup #lobbySetup{display:grid;grid-column:1/-1;grid-template-columns:1fr 1fr;background:none;box-shadow:none;border:0;border-top:1px solid #405465;border-radius:0;padding:12px 0 0;gap:12px 18px}
+  #roomSetup label,#roomSetup #capacityPicker{justify-content:space-between}
+  #roomSetup select,#trainingEntry select{min-height:44px;min-width:0;background:#0d1c27;border:1px solid #587282;color:#eef7ff;padding:6px 10px;border-radius:7px}
+  #roomSetup select{flex:1}
+  #roomSetup .lite-option{grid-column:1/-1;justify-content:flex-start;font-size:13px;font-weight:500}
+  #roomSetup .lite-option input{margin:0;width:18px;accent-color:#afe7cc}
+  .create-line,.lobby-extras{grid-column:1/-1;display:flex;gap:8px}
+  .create-line input,.lobby-extras button,.lobby-showcase button{min-width:0;flex:1}
+  #roomSetup #mk{border-radius:8px;background:#a8e2ca;border-color:#cef2e0;box-shadow:0 3px 0 #427f6a;color:#0f3028;font-weight:800;padding:10px 22px}
+  #lobbyUI .lobby-extras button,#lobbyUI .lobby-showcase button{min-height:44px;font-size:14px;padding:8px 4px;word-break:keep-all}
+  #lobbyUI .lobby-showcase small{word-break:keep-all}
+  #trainingEntry label{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px}
+  #trainingEntry button,#trainingEntry label{font-size:14px}
+  @media(max-width:520px){
+    #lobbyUI>#roomSetup,#roomSetup #lobbySetup{grid-template-columns:1fr;gap:9px}
+    #roomSetup #capacityPicker span{margin-right:auto}
+    #roomSetup select{max-width:64%}
+    #roomSetup #mk{padding-inline:12px}
+    #lobbyUI #trainingEntry button{width:100%}
+  }
+  #roomSetup label,#capacityPicker{display:flex;align-items:center;gap:7px;color:#d5e3ec;font-size:14px;font-weight:700}
+  #roomScope,#capacityPicker button,#botp button{background:#243c4d;border:1px solid #698491;border-radius:8px;color:#eef7ff;touch-action:manipulation}
+  #roomScope{min-height:44px;padding:0 8px}
+  #capacityPicker button,#botp button{width:44px;min-height:44px;padding:0;font-size:22px;line-height:1}
+  #capacityPicker #limitPlus,#botp #bp{background:#a8e2ca;border-color:#cef2e0;color:#0f3028}
+  #capacityPicker button:enabled:active,#botp button:enabled:active{transform:translateY(1px);filter:brightness(.85)}
+  #capacityText,#bn{font-variant-numeric:tabular-nums;text-align:center;color:#fff;font-size:18px}
+  #capacityText{min-width:48px}
+  #capacityHint{grid-column:1/-1;text-align:center;color:#b7ced9;font-size:13px;line-height:1.5;word-break:keep-all}
+  #replayUpdate{background:#223849;border-color:#526c7c}
   #updateSceneClose{background:#b3dfc9;color:#132d27;font-weight:800}
 </style>
 <section id="trailerDialog" hidden role="dialog" aria-modal="true" aria-labelledby="trailerHeading">
@@ -454,7 +498,10 @@
   <div id="ibs"></div>
   <button id="start">START</button><span id="startCount" aria-live="polite"></span><div id="waitColorWrap"><b>컴퓨터 · 색상 변경</b><div id="waitColors" class="colorPalette"></div><button id="waitColorClose" type="button">닫기</button></div>
   <div id="donationPanel" class="lobby-panel" style="display:none"><h3>💗 하트 모금함</h3><p id="donationTotal"></p><p id="donationBalance"></p><div class="row" id="donationPresets"></div><label>넣을 하트 <input id="donationAmount" type="range" min="1" max="250" value="10"><b id="donationValue">10</b></label><button id="donationGive" type="button">하트 넣기</button><button id="donationCollect" type="button">모인 하트 가져가기 · 호스트</button><p id="donationStatus" aria-live="polite"></p><button id="donationClose" type="button">닫기</button></div>
-  <div id="botp">🤖 AI <button id="bm">−</button><b id="bn">0</b><button id="bp">＋</button><small id="bmap"></small></div>
+  <div id="botp" role="group" aria-label="참가 인원 조절">
+    <div class="crew-totals"><span id="bmap"></span><button id="clearBots" type="button" aria-label="AI 모두 빼기">AI 초기화</button></div>
+    <div class="bot-step"><span>AI</span><button id="bm" type="button" aria-label="AI 1명 빼기" title="AI 1명 빼기 (−)">−</button><b id="bn" aria-live="polite">0</b><button id="bp" type="button" aria-label="AI 1명 추가" title="AI 1명 추가 (＋)">＋</button></div>
+  </div>
   <div id="pick"></div>
   <div id="vit"></div>
   <button id="cfgbtn">⚙ 게임 설정</button>
@@ -487,17 +534,34 @@
 #rosterRows button{min-height:40px;flex:none;padding:4px 8px;font-size:12px}
 #rosterRows span{min-width:0;overflow-wrap:anywhere}
 body.sab-map-open #roomActions,body.device-open #roomActions,body.task-open #roomActions,body.meeting-open #roomActions{display:none}
-#botp{top:56px;bottom:auto;left:max(8px,env(safe-area-inset-left));right:auto;transform:none;flex-wrap:wrap;max-width:min(240px,46vw);box-sizing:border-box}
-#botp small{flex-basis:100%;white-space:normal}
+#botp{top:56px;bottom:auto;left:max(8px,env(safe-area-inset-left));right:auto;transform:none;flex-direction:column;gap:6px;padding:7px 10px;width:clamp(151px,46vw,210px);box-sizing:border-box;font-weight:700}
+#botp .crew-totals,#botp .bot-step{display:flex;align-items:center;justify-content:space-between;width:100%;gap:3px}
+#botp .crew-totals{font-size:13px;color:#d3e2ea}
+#botp #clearBots{width:auto;min-width:0;min-height:32px;padding:0 6px;font-size:12px;background:#1c303d}
+#botp .bot-step{font-size:14px}
+#botp #bn{min-width:22px}
+#startCount{white-space:nowrap;padding:3px 9px;border-radius:8px;background:#071019d9}
+#start:disabled{opacity:.65;cursor:default}
+#start:disabled+#startCount{color:#ffe39c}
+#start[data-running="true"]{color:#ffe4a5!important}
+#chat.min:not(.meeting){width:auto}
+#chat.waiting-chat #quick{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x}
+#chat.waiting-chat #quick button{flex:none}
+#chat.waiting-chat:not(.min){max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#chat.waiting-chat #cbtn{min-height:36px}
 .ib{flex:none}
 #ibs{pointer-events:none}
 #ibs>.ib{pointer-events:auto}
 @media(max-width:740px){
+  #gameUI.in-wait #hud{left:130px;right:76px}
+  #gameUI.in-wait #info{max-width:100%;box-sizing:border-box;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  #chat.waiting-chat:not(.min){width:min(320px,calc(100vw - 16px));background:#12212bf7}
+  #chat.waiting-chat #cbtn{position:sticky;top:0;z-index:1}
   #chat:not(.meeting){width:min(40vw,260px)}
   #ibs{bottom:max(8px,env(safe-area-inset-bottom));right:max(8px,env(safe-area-inset-right));max-width:54vw}
   #ibs>.ib{--s:clamp(52px,15vw,84px)}
   #ibs>.ib .lb{font-size:clamp(9px,2.7vw,12px)}
-  #botp{padding:5px 7px;gap:5px}
+  #botp{padding:4px 6px;gap:4px}
 }
 </style>
 <section id="achPanel" aria-hidden="true"><header><div><small>도전 과제</small><h2>도전 과제 목록</h2></div><button id="achClose" type="button">닫기</button></header><input id="achSearch" type="search" placeholder="도전 과제 검색"><div id="achList"></div></section>
@@ -2074,9 +2138,16 @@ function meetingSpawnPlan(ids){
 }
 /* A three-second host countdown, reset only when the waiting roster grows. */
 let lobbyStartEnd=0,lobbyStartRevision=0,lobbyStartRemote=null;
+const minStartPlayers=()=>gameMode==='training'?1:3;
 function cancelStartCountdown(){lobbyStartEnd=0;lobbyStartRemote=null}
+function stopPendingStart(){
+  if(!isHost||phase!=='wait'||!lobbyStartEnd)return;
+  cancelStartCountdown();note('게임 시작을 취소했어');
+}
 function beginStartCountdown(){
   if(!isHost||phase!=='wait'||endScene)return;
+  if(lobbyStartEnd){stopPendingStart();return}
+  if(Object.keys(players).length<minStartPlayers())return;
   lobbyStartEnd=Date.now()+3000;lobbyStartRevision++;closeLobbyPanel();
 }
 function waitingRosterGrew(){if(isHost&&phase==='wait'&&lobbyStartEnd){lobbyStartEnd=Date.now()+3000;lobbyStartRevision++}}
@@ -2090,19 +2161,33 @@ function acceptLobbyCountdown(packet){
 function lobbyCountdownSeconds(){const end=isHost?lobbyStartEnd:lobbyStartRemote?.end;return end?Math.max(0,Math.ceil((end-Date.now())/1000)):0}
 function tickStartCountdown(){
   if(!lobbyStartEnd)return false;
-  if(!isHost||phase!=='wait'){cancelStartCountdown();return false}
+  if(!isHost||phase!=='wait'||Object.keys(players).length<minStartPlayers()){cancelStartCountdown();return false}
   if(Date.now()<lobbyStartEnd)return false;
   cancelStartCountdown();
-  if(gameMode!=='training')while(Object.keys(players).length<roomCapacity())botAdd();
   hStart();return true;
 }
 function renderStartCountdown(){
-  const G=lobbyGeom(innerWidth,innerHeight);for(const [id,y]of [['start',555],['startCount',624]]){const node=$(id);if(node){node.style.left=(G.x+WAIT_W*.5*G.scale)+'px';node.style.top=(G.y+y*G.scale)+'px';node.style.bottom='auto'}}
-  $('start').style.fontSize=Math.max(24,46*G.scale)+'px';$('start').style.minHeight=Math.max(42,64*G.scale)+'px';$('startCount').style.fontSize=Math.max(13,20*G.scale)+'px';
-  const button=$('start'),seconds=lobbyCountdownSeconds(),count=Object.keys(players).length;
-  button.textContent=seconds?'START · '+seconds:'START';button.disabled=!!(isHost&&lobbyStartEnd);
-  button.setAttribute('aria-label',seconds?'게임 시작까지 '+seconds+'초':'게임 시작 · 3초 준비');
-  const counter=$('startCount');if(counter){counter.textContent=seconds?seconds+'초 뒤 출발':count+' / '+(gameMode==='training'?1:roomCapacity());counter.style.display=phase==='wait'&&(isHost||seconds)?'block':'none'}
+  const button=$('start'),counter=$('startCount'),waiting=phase==='wait'&&!endScene;
+  button.style.display=waiting&&isHost?'':'none';
+  counter.style.display=waiting?'block':'none';
+  $('botp').style.display=waiting&&isHost&&gameMode!=='training'?'flex':'none';
+  if(!waiting)return;
+  const G=lobbyGeom(innerWidth,innerHeight),height=Math.max(44,64*G.scale),top=G.y+555*G.scale;
+  for(const node of [button,counter]){node.style.left=(G.x+WAIT_W*.5*G.scale)+'px';node.style.bottom='auto'}
+  button.style.top=top+'px';button.style.fontSize=Math.max(24,46*G.scale)+'px';button.style.minHeight=height+'px';
+  counter.style.top=(top+height+4)+'px';counter.style.fontSize=Math.max(13,18*G.scale)+'px';
+  const roster=Object.values(players),count=roster.length,bots=roster.filter(p=>p.bot).length;
+  const missing=Math.max(0,minStartPlayers()-count),seconds=lobbyCountdownSeconds(),capacity=roomCapacity();
+  const setText=(node,value)=>{if(node.textContent!==value)node.textContent=value};
+  if(isHost){
+    setText($('bn'),String(bots));setText($('bmap'),'사람 '+(count-bots)+'명');
+    $('bm').disabled=$('clearBots').disabled=!bots;$('bp').disabled=count>=capacity;
+    button.disabled=missing>0;button.dataset.running=String(!!lobbyStartEnd);
+    setText(button,lobbyStartEnd?'취소 · '+seconds:'START');
+    button.setAttribute('aria-label',lobbyStartEnd?'게임 시작 취소':missing?missing+'명 더 필요':'현재 '+count+'명으로 게임 시작');
+  }
+  const status=seconds?seconds+'초 뒤 출발':missing?missing+'명 더 필요':isHost?'시작 가능':'방장 대기 중';
+  setText(counter,count+' / '+capacity+'명 · '+status);
 }
 function addTrainingDummy(){
   if(gameMode!=='training'||!isHost||phase!=='play')return;
@@ -2812,15 +2897,22 @@ function censorChat(value){
   return chars.map((ch,i)=>hidden.has(i)?'*':ch).join('');
 }
 function chatAllowed(){return !gr||phase==='wait'||phase==='meet'||phase==='play'&&!!me()&&!me().a}
+const compactLobby=()=>innerWidth<=820||innerHeight<=560;
+addEventListener('resize',()=>{
+  if(gr&&phase==='wait'&&compactLobby()&&document.activeElement!==$('ci'))$('chat').classList.add('min');
+});
 function syncChatUI(){
-  const chat=$('chat'),panel=$('meet'),meeting=!!gr&&phase==='meet'&&!!meetS,allowed=!!lobby&&chatAllowed();
-  if(allowed&&gr&&phase==='wait'&&!chat.classList.contains('waiting-chat'))chat.classList.remove('min');chat.classList.toggle('waiting-chat',!!gr&&phase==='wait');
+  const chat=$('chat'),panel=$('meet'),meeting=!!gr&&phase==='meet'&&!!meetS;
+  const allowed=(gr||lobby&&$('roomScope').value==='online')&&chatAllowed();
+  const waiting=!!gr&&phase==='wait';
+  if(waiting&&!chat.classList.contains('waiting-chat'))chat.classList.toggle('min',compactLobby());
+  chat.classList.toggle('waiting-chat',waiting);$('gameUI').classList.toggle('in-wait',waiting);
   $('ci').placeholder=gr&&phase==='wait'?'대기실 대화 · Enter로 전송':'Enter로 채팅';
   chat.classList.toggle('meeting',meeting);document.body.classList.toggle('meeting-open',meeting);
   if(meeting){chat.classList.remove('min');if(panel.parentElement!==chat)chat.append(panel)}
   else if(panel.parentElement===chat)$('gameUI').append(panel);
   chat.style.display=allowed?(meeting?'grid':'block'):'none';
-  $('cbtn').disabled=meeting;$('cbtn').textContent=meeting?'함선 통신 · '+(meetS.s==='result'?'투표 결과':meetS.w):'💬 채팅';
+  $('cbtn').disabled=meeting;$('cbtn').textContent=meeting?'함선 통신 · '+(meetS.s==='result'?'투표 결과':meetS.w):chat.classList.contains('min')?'채팅':'채팅 접기';
   syncMeetingTablet();
   $('ci').disabled=!allowed;$('lobbySend').disabled=!allowed||!gr||phase!=='wait';
   if(!allowed&&document.activeElement===$('ci')){$('ci').blur();$('ci').value=''}
@@ -2850,7 +2942,7 @@ function say(t){
   stopUploadedSound('typing');
   const m={id:selfId,nm:censorChat(name),c:me()?me().c:'#9fd8ff',t:censorChat(gh?'👻 '+t:t),gh};
   addChat(m);
-  if(gr)sChat(m);else sendLChat(m);
+  if(gr)sChat(m);else if($('roomScope').value==='online')sendLChat?.(m);
 }
 QUICK.forEach((q,i)=>{
   const b=document.createElement('button');b.textContent=(i+1)+' '+q;b.onclick=()=>say(gr&&phase==='wait'?LOBBY_QUICK[i]:q);$('quick').append(b);
@@ -2872,8 +2964,18 @@ $('ci').addEventListener('keydown',e=>{
 });
 
 /* ---------- 로비 ---------- */
-for(let n=3;n<=20;n++){const option=document.createElement('option');option.value=String(n);option.textContent=n+'명';$('roomLimit').append(option)}
-$('roomLimit').value=String(normalizeRoomLimit(localStorage.getItem('crewRoomLimit')));
+function setRoomLimit(value){
+  const cap=normalizeRoomLimit(value),training=$('modeSelect').value==='training';
+  $('roomLimit').value=String(cap);
+  $('capacityText').textContent=(training?1:cap)+'명';
+  $('limitMinus').disabled=training||cap<=3;
+  $('limitPlus').disabled=training||cap>=20;
+  $('capacityHint').textContent=training?'혼자 시작한 뒤 훈련 설정에서 AI를 추가할 수 있어.':'정원 3~20명 · 3명부터 시작 가능 · AI는 대기실에서 직접 추가';
+}
+$('limitMinus').onclick=()=>setRoomLimit(+$('roomLimit').value-1);
+$('limitPlus').onclick=()=>setRoomLimit(+$('roomLimit').value+1);
+$('modeSelect').addEventListener('change',()=>setRoomLimit($('roomLimit').value));
+setRoomLimit(localStorage.getItem('crewRoomLimit'));
 $('roomScope').value=localStorage.getItem('crewRoomScope')==='local'?'local':'online';
 $('roomScope').onchange=()=>{localStorage.setItem('crewRoomScope',$('roomScope').value);if($('roomScope').value==='online')enterLobby();else renderRooms()};
 function enterRoomSelection(scope=$('roomScope').value){
@@ -2908,7 +3010,7 @@ function enterLobby(){
   lobby=joinRoom(APP,'lobby');
   let g;
   [sendRooms,g]=lobby.makeAction('rooms');g((r,p)=>{if(!r?.id||r.host!==p)return;rooms[r.id]={...r,mode:normalizeGameMode(r.mode),ts:Date.now()};renderRooms()});
-  [sendLChat,g]=lobby.makeAction('lchat');g(addChat);
+  [sendLChat,g]=lobby.makeAction('lchat');g(m=>{if(!gr&&$('roomScope').value==='online')addChat(m)});
   lobby.onPeerJoin(id=>announce(id));
   lobbyLoopI=setInterval(()=>{announce();renderRooms()},2000);
   renderRooms();
@@ -2958,7 +3060,7 @@ function launchLocalDemo(){
   if(gr)return;
   enterRoomSelection('local');
   demoPreviousCfg={...CFG};CFG=normalizeGameCfg({...CFG,...RECOMMENDED_CFG});
-  if(createGameRoom({scope:'local',mode:'classic',limit:8,map:'skeld',roomTitle:'로컬 시연',persist:false}))beginStartCountdown();
+  createGameRoom({scope:'local',mode:'classic',limit:$('roomLimit').value,map:'skeld',roomTitle:'로컬 시연',persist:false});
 }
 $('titleDemo').onclick=$('lobbyDemo').onclick=launchLocalDemo;
 
@@ -2971,6 +3073,7 @@ function removeRoomPlayer(id,kicked=false){
   if(kicked)kickedPeers.add(id);
   const q=players[id];if(!q)return;
   delete players[id];humanOrder=humanOrder.filter(peer=>peer!==id);
+  stopPendingStart();
   if(!q.bot)roomNotice(q.nm+(kicked?' 님이 강퇴됐습니다.':' 님이 나갔습니다.'));
 }
 function replaceRoomHost(oldHost){
@@ -3147,7 +3250,7 @@ function showUpdateScene(){
     {map:'skeld',cell:[21,25],title:'전기실의 사각지대',caption:'차단기 뒤에 숨은 벤트. 순간을 놓치면 복도에서는 아무것도 보이지 않아.',color:'#ef705b'},
     {map:'fungle',cell:[43,26],title:'망루에서 정글로',caption:'펑글 집라인을 타고 막힌 바위 지형을 한 번에 건너.',color:'#f0be76'},
     {map:'skeld',cell:[17,24],title:'유령도 사보타주를',caption:'임포의 마지막 수는 남아 있어. 전등을 끄고 팀원에게 기회를 만들어 줘.',color:'#d391a7'},
-    {map:'lobby',title:'출발 인원을 정해',caption:'온라인이나 로컬을 고르고, 정원을 정한 뒤 출발해.',color:'#94cdd6'},
+    {map:'lobby',title:'출발 인원을 정해',caption:'＋와 −로 정원을 정해. AI는 대기실에서 직접 추가한 만큼만 참가해.',color:'#94cdd6'},
     {map:'skeld',cell:[17,24],title:'크루원 직업',color:'#7edce3',duration:7400,roles:[
       ['eng','시간 제한 안에서 벤트를 타고 방 사이를 이동해.'],
       ['det','신고된 사건을 수첩에 담고, 가까운 플레이어에게 당시 위치를 물어봐.'],
@@ -3343,6 +3446,7 @@ function leave(msg){
   buildWorld(1,1);players={};tasks=[];bodies=[];stains=[];meet=null;meetS=null;sab=null;sabS=null;trk=null;phase='wait';over=null;
   $('gameUI').style.display='none';$('lobbyUI').style.display='flex';
   if(demoPreviousCfg){CFG=demoPreviousCfg;demoPreviousCfg=null;refreshCfgUI()}
+  setRoomLimit($('roomLimit').value);
   if(msg)addChat({nm:'시스템',c:'#facc15',t:msg});
   renderRooms();
 }
@@ -3611,7 +3715,7 @@ function hStart(){
   stopUploadedSound('alert');
   closeDevice();if(mgClose)mgClose(false);
   const ids=Object.keys(players);
-  if(ids.length<(gameMode==='training'?1:3)){over='최소 3명 필요해 (AI 추가 가능)';return}
+  if(ids.length<minStartPlayers()){over='최소 3명 필요해 (AI 추가 가능)';return}
   stopRoomNicknameMusic();
   const startN=Date.now();doorLocks={};doorNext={};rulesClockAt=startN;taskBarCommit=null;taskBarRound='';for(const q of Object.values(players)){q.taskBusy=false;q.sabReadyAt=startN+CFG.sabcd*1000;q.rulesSentAt=0;q.meetReadyAt=0}if(gameMode==='hide'){hideStarts=startN+6900+CFG.hideGrace*1000;hideEnds=hideStarts+CFG.hideDuration*1000}else{hideStarts=0;hideEnds=0}endScene=null;const rl=assignRoles(ids);ids.forEach(i=>{const z=players[i];z.mapRide=null;z.mapRideReady=0;z.mapRideIgnoreUntil=0;z.ghostLastRoom='';z.detCases=[];z.detectiveNotes=[];z.chatRevivalUsed=false;z.hs=[];z.roomTrail=[];z.roomTrailRound=null;z.botKillMemory=null;z.fakeAlibi=null;z.chatIncident=null;z.suspicionEvidence=null;z.bodySight=null;z.contextSaid=false;z.lastTaskAt=0;z.dl=[];z.cur=null;z.ls=null;z.lp=null;z.oil=0;z.oilBy=null;z.oilIds=[];z.oilFocusId=null;z.oilFocusAt=0;z.eggAt=0;z.eggBy=null;z.eggNext=0;z.queenDrone=false;z.icd=0;z.hideVents=CFG.hideVentUses;z.ventUsed=false});const lv=ids.filter(i=>rl[i]==='lv');if(lv.length===2){players[lv[0]].lp=lv[1];players[lv[1]].lp=lv[0]}const imL=ids.filter(i=>isImp(rl[i])).map(i=>({id:i,nm:players[i].nm,c:players[i].c}));hideHunterId=gameMode==='hide'?imL[0]?.id||'':'';
   const N=ids.length,tl=N<=6?[1,1]:N<=12?[2,1]:[2,2];
@@ -4279,13 +4383,15 @@ function botAdd(){
   players[id]=newP(id,nick,i);
   players[id].bot=true;assignBotCosmetics(players[id]);waitingRosterGrew();announce();
 }
-function botDel(){
+function botDel(all=false){
   if(!isHost||phase!=='wait')return;
   const ids=Object.keys(players).filter(k=>players[k].bot);
-  if(ids.length)delete players[ids[ids.length-1]];
+  if(!ids.length)return;
+  stopPendingStart();
+  for(const id of all===true?ids:ids.slice(-1))delete players[id];
   announce();
 }
-$('bp').onclick=botAdd;$('bm').onclick=botDel;
+$('bp').onclick=botAdd;$('bm').onclick=()=>botDel();$('clearBots').onclick=()=>botDel(true);
 function grid(){
   if(OPEN)return OPEN;OPEN=[];
   for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++){const x=gx*CELL+CELL/2,y=gy*CELL+CELL/2;OPEN.push(cellCh(gx,gy)!==' '&&!WALLS.some(w=>hit(w,x,y))&&!OBSTACLES.some(w=>hit(w,x,y)))}
@@ -5768,13 +5874,22 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(sabMapOpen){if(k==='z'||k==='escape'){e.preventDefault();toggleSabotageMap()}return}
   keys[k]=true;
-  if(!lobby)return;
-  if(k==='enter'){e.preventDefault();if(chatAllowed())$('ci').focus();return}
-  if(k>='1'&&k<='4')say(QUICK[+k-1]);
+  if(!gr&&(!lobby||$('roomScope').value!=='online'))return;
+  if(k==='enter'){
+    if(e.target.tagName==='BUTTON'||e.target.tagName==='SUMMARY')return;
+    e.preventDefault();if(chatAllowed()){$('chat').classList.remove('min');$('ci').focus()}return;
+  }
+  if(gr&&isHost&&phase==='wait'&&!lobbyPanel&&!endScene&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    if(k==='escape'&&lobbyStartEnd){stopPendingStart();return}
+    if(gameMode!=='training'&&(k==='+'||k==='-')){
+      e.preventDefault();if(!e.repeat)$(k==='+'?'bp':'bm').click();return;
+    }
+  }
+  if(k>='1'&&k<='4')say((gr&&phase==='wait'?LOBBY_QUICK:QUICK)[+k-1]);
   if(gr){
     if(k==='e')use();if(k==='q')kill();if(k==='r')report();if(k==='v')vent();if(k==='x')vnext();if(k==='f')ability();if(k==='g')ignite();if(k==='t'&&gameMode==='training')trainingMenuOpen=!trainingMenuOpen;
     if(k==='z')toggleSabotageMap();
-    if(k==='m'||k==='tab'){if(k==='tab')e.preventDefault();mapOpen=!mapOpen;}
+    if(phase==='play'&&(k==='m'||k==='tab')){if(k==='tab')e.preventDefault();mapOpen=!mapOpen;}
   }
 });
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key.toLowerCase()==='e')stopHold()});
@@ -6120,7 +6235,11 @@ function refreshCfgUI(){
 refreshCfgUI();
 for(const [r,label]of Object.entries(RN)){const o=document.createElement('option');o.value=r;o.textContent=label;$('trainingRole').append(o)}$('trainingRole').value='crew';
 for(const [r,label]of Object.entries(RN)){const o=document.createElement('option');o.value=r;o.textContent=label;$('trainingEntryRole').append(o)}$('trainingEntryRole').value='crew';
-$('trainingStart').onclick=()=>{$('trainingRole').value=$('trainingEntryRole').value;$('modeSelect').value='training';$('mk').click();hStart();introEnd=0;trainingMenuOpen=true;note('훈련장 · 직업과 맵을 자유롭게 바꿔봐 · 하트 보상 없음')};
+$('trainingStart').onclick=()=>{
+  $('trainingRole').value=$('trainingEntryRole').value;
+  if(!createGameRoom({scope:'local',mode:'training',limit:$('roomLimit').value,map:$('mapSelect').value,roomTitle:'훈련장',persist:false}))return;
+  hStart();introEnd=0;trainingMenuOpen=true;note('훈련장 · 직업과 맵을 자유롭게 바꿔봐 · 하트 보상 없음');
+};
 for(const [id,label]of Object.entries(MAP_INFO)){const o=document.createElement('option');o.value=id;o.textContent=label;$('trainingMap').append(o)}
 const restartTraining=()=>{if(isHost&&gameMode==='training'){setMap($('trainingMap').value||selectedMap);hStart();buildBackdrop();introEnd=0}};
 $('trainingRole').onchange=restartTraining;$('trainingMap').onchange=restartTraining;$('trainingReset').onclick=restartTraining;
@@ -7367,13 +7486,11 @@ function frameBody(){
     setIB('b-map',{show:phase!=='wait',en:!(sabS&&sabS.k==='comm'&&!isImp(myRole)),txt:'맵'});
     $('sabbar').textContent=sb.k?SAB[sb.k][0]+' '+sb.r+'초'+(sb.k==='reactor'?'  [패널1 '+(sb.h&&sb.h[0]?'●':'○')+' 패널2 '+(sb.h&&sb.h[1]?'●':'○')+']':''):'';
     {const gh=!alive&&phase!=='wait',key=gh+myRole;if(key!==ghostUI){ghostUI=key;$('ci').disabled=false;$('ci').placeholder=phase==='wait'?'대기실 대화 · Enter로 전송':gh&&crewFaction(myRole)?'닉네임 79 · 부활을 정확히 입력':gh?'👻 유령끼리 대화':isImp(myRole)?'Enter로 채팅':'Enter로 채팅';$('quick').style.opacity=gh?.35:'';$('quick').style.pointerEvents=gh?'none':''}}
-    $('start').style.display=isHost&&phase==='wait'?'':'none';renderStartCountdown();
+    renderStartCountdown();
     $('cfgbtn').style.display='block';$('cfgbtn').textContent=isHost&&phase==='wait'?'⚙ 게임 설정':'🎮 조작 설정';
     if(!(isHost&&phase==='wait'))$('cfg').style.display='none';
     $('cfgv').style.display=!isHost&&phase==='wait'?'block':'none';
-    $('botp').style.display=isHost&&phase==='wait'?'flex':'none';if(phase!=='wait'&&lobbyPanel)closeLobbyPanel();if(lobbyPanel==='color'){renderColors('waitColors');renderColors('shopComputerColors')}refreshDonationPanel();
-    $('bn').textContent=Object.values(players).filter(q=>q.bot).length;
-    {const N=Object.keys(players).length;$('bmap').textContent=N+'/'+(gameMode==='training'?20:roomCapacity())+'명 · 공통 '+(CFG.common??1)+' · 개인 '+((CFG.short??2)+(CFG.long??1))+'개'}
+    if(phase!=='wait'&&lobbyPanel)closeLobbyPanel();if(lobbyPanel==='color'){renderColors('waitColors');renderColors('shopComputerColors')}refreshDonationPanel();
     $('trainingTools').style.display=gameMode==='training'&&isHost&&!mgOpen&&(phase==='wait'||trainingMenuOpen)?'block':'none';
     $('info').style.color=phase==='wait'?'#e8eaf2':roleFactionColor(myRole);$('info').textContent=roomName+' · '+(MAP_INFO[selectedMap]||'The Skeld')+' · '+(modeName(gameMode))+' · '+Object.keys(players).length+'명 · '+(phase==='wait'?'대기 중':RI[myRole]+' '+RN[myRole]+(alive?'':' (유령)'));if(gameMode==='hide'&&phase==='play'){const waiting=imp&&Date.now()<hideStarts,rem=Math.max(0,Math.ceil(((waiting?hideStarts:hideEnds)-Date.now())/1000));$('sabbar').textContent=(waiting?'숨는 시간 ':hideEnds-n<=CFG.hideFinal*1000?'마지막 추격 ':'탈출까지 ')+Math.floor(rem/60)+':'+String(rem%60).padStart(2,'0')}
     $('bar').style.display=phase==='wait'||sabS?.k==='comm'?'none':'';
@@ -7771,7 +7888,7 @@ function draw(m,n,imp){
   if(reviveFx&&phase==='play')drawRevival(ctx,cw,ch,reviveFx,n);
   if(phase==='wait'&&!endScene){
     ctx.fillStyle='#e8eaf2';ctx.font='18px sans-serif';ctx.textAlign='center';
-    ctx.fillText(isHost?(gameMode==='training'?'혼자 게임 시작 가능 · 훈련 설정에서 직업과 맵을 골라':'친구 들어오면 "게임 시작" (3명부터)'):'방장이 시작하길 기다리는 중…',cw/2,ch-24);
+    if(ch>550&&cw>720)ctx.fillText(isHost?(gameMode==='training'?'훈련 설정에서 직업과 맵을 골라':roomScope==='local'?'왼쪽 위 ＋로 AI를 추가해. 3명부터 시작할 수 있어.':'친구가 들어오면 원하는 인원으로 시작해. AI는 ＋로 추가할 수 있어.'):'방장이 시작하길 기다리는 중…',cw/2,ch-24);
   }
   if(endScene){if(n>=endScene.until)endScene=null;else drawEndScene(ctx,cw,ch,endScene,n)}
 }
